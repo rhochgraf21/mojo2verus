@@ -1,0 +1,13 @@
+.venv/
+third_party/
+__pycache__/
+out/
+*.egg-info/
+dist/
+.toolchain
+*.pickle
+# generated coverage tables (see docs/COVERAGE.md)
+docs/STDLIB-COVERAGE.md
+docs/SYNTAX-COVERAGE.md
+docs/api_evidence.json
+docs/api_probes.json

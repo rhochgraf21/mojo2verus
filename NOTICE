@@ -1,0 +1,24 @@
+mojo2verus
+Copyright 2026 Clark Hochgraf
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+This product includes third-party material, under its own licenses:
+
+- src/mojo2verus/_vendor/mblib2to3/
+  A Mojo grammar and parser vendored from Modular's `mblack` formatter (github.com/modular/modular, tag
+  mojo/v1.2.0). It derives from lib2to3 (Python Software Foundation License, see LICENSE in that directory) by
+  way of Black (MIT License, Copyright (c) 2018 Lukasz Langa, see LICENSE.mblack), with changes by Modular Inc.
+  (Apache License v2.0 with LLVM Exceptions, as stated in each file's header).
+
+- tests/verus_port/
+  Mojo ports of the examples of the Verus project (github.com/verus-lang/verus, examples/). MIT License,
+  Copyright (c) 2021 The Verus Contributors; see tests/verus_port/LICENSE.verus.
+
+- Models of Mojo standard library functions (for example the Set method bodies in
+  src/mojo2verus/emitter/values.py, and the semantics recorded in docs/) follow the Mojo standard library
+  (github.com/modular/modular, mojo/stdlib), Copyright (c) Modular Inc., Apache License v2.0 with LLVM
+  Exceptions (https://llvm.org/LICENSE.txt).
+
+mojo2verus produces Rust code checked by Verus (MIT License) and runs the Mojo compiler; neither is
+distributed with it.

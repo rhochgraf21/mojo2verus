@@ -1,0 +1,22 @@
+# boundary_suggestions.rs
+
+22 cases: 0 ported, 22 not portable.
+
+Every case checks the help text Verus prints when verified code calls an unverified (`external`) function or
+uses an `external` type, suggesting an `assume_specification [...]` or
+`#[verifier::external_type_specification]` item, and (`*_correct` cases) that the suggested item then verifies.
+mojo2verus has no verified/unverified boundary inside a program, no `assume_specification` or
+external-type specification items, and no such diagnostics.
+
+Cases: test_two_assume_specification_suggestions_made, test_assume_specification_simple_suggestion_made,
+test_assume_specification_simple_suggestion_correct, test_assume_specification_generics_suggestion_made,
+test_assume_specification_generics_suggestion_correct, test_assume_specification_self_suggestion_made,
+test_assume_specification_self_suggestion_correct, test_assume_specification_mut_ref_suggestion_made,
+test_assume_specification_mut_ref_suggestion_correct, test_assume_specification_foreign_suggestion_made,
+test_assume_specification_foreign_suggestion_correct, test_assume_specification_const_generics_suggestion_made,
+test_assume_specification_const_generics_suggestion_correct,
+test_assume_specification_region_outlives_suggestion_made,
+test_assume_specification_anon_early_bound_in_where_suggestion_made, error_msg_two_external_types,
+two_external_type_suggestions, two_external_type_suggestions_are_correct, external_type_generics_suggestion_made,
+external_type_generics_suggestion_correct, external_type_assoc_type_suggestion_made,
+external_type_assoc_type_suggestion_correct — all not portable (n/a).

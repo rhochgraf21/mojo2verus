@@ -1,0 +1,22 @@
+[project]
+name = "mojo2verus"
+version = "0.1.0"
+description = "Verify Mojo programs by translating them to Verus"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+authors = [{ name = "Clark Hochgraf" }]
+readme = "README.md"
+
+[project.scripts]
+mojo2verus = "mojo2verus.cli:main"
+
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+"mojo2verus._vendor.mblib2to3" = ["*.txt", "LICENSE*", "README"]
