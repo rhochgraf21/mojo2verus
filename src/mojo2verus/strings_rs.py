@@ -3,7 +3,7 @@
 STRINGS2 = r"""
 
 // ---------------------------------------------------------------- Phase 5a: more String methods
-// Exact Mojo 1.2 semantics (docs/semantics-facts.md, Phase 5). Whitespace for strip()/split() is the ASCII set
+// Exact Mojo 1.2 semantics (docs/semantics-facts.md). Whitespace for strip()/split() is the ASCII set
 // \t \n \v \f \r, space and \x1c-\x1e (observed: NBSP, NEL and \x1f are not whitespace).
 
 pub open spec fn is_ws(b: u8) -> bool { b == 32 || (9 <= b && b <= 13) || (28 <= b && b <= 30) }

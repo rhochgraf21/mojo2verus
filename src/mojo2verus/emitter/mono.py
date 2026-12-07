@@ -1209,7 +1209,7 @@ class MonoMixin:
             if spec_fn:
                 raise err(d.span, "@spec/@proof functions cannot be async")
             if d.raises:
-                # Mojo 1.2 cannot compile raising coroutines (docs/semantics-facts.md, Phase 4a)
+                # Mojo 1.2 cannot compile raising coroutines (docs/semantics-facts.md)
                 raise err(d.span, "raising async functions (Mojo 1.2 fails to compile them)")
             sig.is_async = True
         return sig

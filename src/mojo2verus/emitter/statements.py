@@ -21,7 +21,7 @@ class StatementsMixin:
     # ------------------------------------------------------------- statements
 
     # ------------------------------------------------------------- ASAP destruction
-    # Mojo destroys a value right after its last use (docs/semantics-facts.md, batch 4): after the statement that
+    # Mojo destroys a value right after its last use (docs/semantics-facts.md): after the statement that
     # uses it last; an argument or receiver of a call right after that call (calls inside a statement are hoisted
     # into temporaries in evaluation order, so the statement-level rule applies to them); several values dying at
     # one point in reverse declaration order; a branch that does not use a value destroys it at its start; a value

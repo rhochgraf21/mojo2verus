@@ -1,7 +1,7 @@
-# What is covered
+# Coverage
 
-mojo2verus targets **Mojo 1.2.0**. Every construct and stdlib API falls into one of the support levels below.
-Anything the translator cannot handle is rejected with a message; it is never silently mistranslated.
+Support for Mojo 1.2.0, by language feature and by stdlib package. Code the translator can't handle is rejected
+with an error message.
 
 ## Support levels
 
@@ -13,49 +13,47 @@ Anything the translator cannot handle is rejected with a message; it is never si
 | opaque | translates; proofs assume nothing about results (a `mut self` method may change the receiver arbitrarily) | floats and float math, os/time/random/tempfile/pathlib, stdlib functions and types known only by signature (Counter, Deque, LinkedList, BitSet, Interval, Path, ...) |
 | exact, opaque to proofs | runs exactly like Mojo; proofs know nothing (or only a count) about the result | stdlib bodies that are not a single `return` (`gcd`, `lcm`, `ceildiv`, `align_up`), `splitlines`, `codepoints`, `bin`/`oct`/`hex`/`chr`, `bit_reverse`, `byte_swap`, rotations |
 
-What "verified" guarantees, and what it rests on, is in [VALIDATION.md](VALIDATION.md).
+[VALIDATION.md](VALIDATION.md) describes what a verified result guarantees.
 
 ## Language
 
 Verified:
-- **Integers:** `Int`, `Int8`-`Int64`, `UInt8`-`UInt64`, 128-bit, casts with Mojo's wrapping semantics. Overflow
-  is an error by default; `@wrapping` or `check --wrapping` gives Mojo's own wrapping semantics instead.
-- **Control flow:** `if`, `while`, `for` over ranges, lists, arrays and user iterators, `break`/`continue`,
+- Integers: `Int`, `Int8`-`Int64`, `UInt8`-`UInt64`, 128-bit, casts with Mojo's wrapping semantics. Overflow
+  is an error unless you use `@wrapping` or `check --wrapping`, which give Mojo's wrapping semantics.
+- Control flow: `if`, `while`, `for` over ranges, lists, arrays and user iterators, `break`/`continue`,
   `while ... else`, recursion, `match` (Int, Bool, Optional, struct patterns, guards), walrus `:=`.
-- **Functions:** `imm`/`mut`/`var`/`out`/`ref` arguments, overloads, default, keyword-only and positional-only
+- Functions: `imm`/`mut`/`var`/`out`/`ref` arguments, overloads, default, keyword-only and positional-only
   arguments, static methods, `@implicit` conversions.
-- **Errors:** `raises` (typed and untyped), `raise`, `try`/`except`/`else`/`finally`, `with` (normal, early
+- Errors: `raises` (typed and untyped), `raise`, `try`/`except`/`else`/`finally`, `with` (normal, early
   `return` and error paths).
-- **Structs and traits:** custom and overloaded `__init__`, copy and move initializers, `__eq__`, `@wf`
+- Structs and traits: custom and overloaded `__init__`, copy and move initializers, `__eq__`, `@wf`
   invariants, destructors at Mojo's destruction points, required and default trait methods, inherited specs.
-- **Compile-time parameters:** generic functions and structs (monomorphized), `comptime if`/`for`/`assert`,
+- Compile-time parameters: generic functions and structs (monomorphized), `comptime if`/`for`/`assert`,
   associated trait members.
-- **Closures:** nested `def`s with capture lists, lambdas, function-valued arguments with specs
+- Closures: nested `def`s with capture lists, lambdas, function-valued arguments with specs
   (`f.requires(x)`, `f(x)`).
-- **Collections:** `List` (slices, comprehensions), `Span`, `Array`, `Dict` and `Set` in Mojo's insertion order,
+- Collections: `List` (slices, comprehensions), `Span`, `Array`, `Dict` and `Set` in Mojo's insertion order,
   `Optional`, `Variant`, tuples.
-- **Strings:** a verified UTF-8 byte model: `+`, comparison, `find`/`rfind`, `in`, `startswith`/`endswith`,
+- Strings: a verified UTF-8 byte model: `+`, comparison, `find`/`rfind`, `in`, `startswith`/`endswith`,
   `strip`/`split`/`replace`/`join`/`count`, case methods, byte slices, codepoint counts.
-- **SIMD:** integer and Bool lanes: arithmetic, masks, `select`, reductions, shuffles, `vectorize`.
-- **Memory:** `alloc`/`dealloc`, `Pointer` offsets, reads and writes, `ArcPointer`, `OwnedPointer`.
+- SIMD: integer and Bool lanes: arithmetic, masks, `select`, reductions, shuffles, `vectorize`.
+- Memory: `alloc`/`dealloc`, `Pointer` offsets, reads and writes, `ArcPointer`, `OwnedPointer`.
   Out-of-bounds accesses, uninitialized reads and use after free are proof obligations or rejected.
-- **Concurrency:** `async`/`await`, `create_task`, `TaskGroup` as fork-join. The translator enforces race freedom
-  and joining.
-- **Ghost state:** linear ghost tokens (`@ghost` structs), permissioned cells, pointers and atomics
+- Concurrency: `async`/`await`, `create_task`, `TaskGroup` as fork-join. Tasks must be joined and
+  must not race, and the translator checks both.
+- Ghost state: linear ghost tokens (`@ghost` structs), permissioned cells, pointers and atomics
   (`from m2v import PCell, PPtr, PAtomic*, AtomicInvariant`, in `mojo_lib/`).
 
 Rejected with a message:
-- **Out of scope:** float16/bfloat16, Python interop, C FFI (`external_call`), inline MLIR, GPU code.
-- **Mojo 1.2 behavior the translator will not rely on:** `for ... else` over `range` and other register-passable
-  iterators (Mojo can skip the `else`), `Span.reverse()` (Mojo misorders some lengths), recursive
-  `OwnedPointer`/`ArcPointer` types and raising `async` functions (Mojo cannot build them).
-- **Not yet:** float SIMD vectors wider than one lane in proofs, `**` on run-time values, heterogeneous variadic
+- Out of scope: float16/bfloat16, Python interop, C FFI (`external_call`), inline MLIR, GPU code.
+- Mojo 1.2 problems: `for ... else` over `range` and other register-passable iterators (Mojo can skip the
+  `else`), `Span.reverse()` (Mojo misorders some lengths), recursive `OwnedPointer`/`ArcPointer` types and
+  raising `async` functions (Mojo cannot build them).
+- Not yet: float SIMD vectors wider than one lane in proofs, `**` on run-time values, heterogeneous variadic
   packs, `std.atomic` used directly (use the m2v forms), a value with a destructor last used inside `try`, `with`
   or `match`, or held in a List, Optional, tuple or pointer.
 
-**Measured on the Mojo documentation:** of the 572 complete code samples in the Mojo language reference and manual,
-524 translate (91%). The 48 that do not use Python interop, C FFI, inline MLIR, float16/bfloat16 SIMD, or
-`for ... in range ... else`.
+91% of the code samples in the Mojo language reference and manual translate (524 of 572).
 
 ## Standard library
 
@@ -63,12 +61,9 @@ Of the 2,533 public APIs of the Mojo 1.2.0 standard library:
 
 | Status | APIs | Meaning |
 |---|---|---|
-| precise | 369 | modeled with a specification and used by a checked test program; proofs reason about it |
-| translates | 1,128 | accepted as run-only or opaque: proofs assume nothing about its result |
-| missing | 1,036 | rejected by the translator today |
-
-"Translates" is 9 run-only, 58 opaque and 4 modeled-but-untested APIs that the test programs use, 520 that a
-generated probe program shows to translate, and 537 whose signature the opaque layer accepts.
+| precise | 369 | proofs can reason about it |
+| translates | 1,128 | runs, but proofs assume nothing about its result |
+| missing | 1,036 | rejected |
 
 | Package | APIs | precise | translates | missing |
 |---|---|---|---|---|
@@ -109,10 +104,10 @@ generated probe program shows to translate, and 537 whose signature the opaque l
 | `traits` | 13 | 0 | 5 | 8 |
 | `utils` | 187 | 8 | 52 | 127 |
 
-## The per-API and per-sample tables
+## Generating the full tables
 
-The full tables are generated, not shipped. To build them, fetch the stdlib source (Apache 2.0 with LLVM
-exceptions; only `Mojo/stdlib`):
+The per-API and per-documentation-section tables aren't checked in. To generate them, first fetch the stdlib
+source (Apache 2.0 with LLVM exceptions; only `Mojo/stdlib`):
 
 ```bash
 git clone --depth 1 --branch mojo/v1.2.0 --filter=blob:none --sparse https://github.com/modular/modular \

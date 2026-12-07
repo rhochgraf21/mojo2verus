@@ -21,7 +21,7 @@ class LoopsMixin:
         """Emit the loop's invariant/decreases clauses; return the `loop_ensures` assertions for after the loop.
 
         Loops are emitted under `loop_isolation(false)`, where facts at each `break` flow past the loop and a
-        plain `invariant` only has to hold at the loop head (see docs/semantics-facts.md, Verus features).
+        plain `invariant` only has to hold at the loop head (see docs/semantics-facts.md, Verus constraints).
         """
         inv = [(a, None) for a in auto_inv] + self.clause_codes(specs.invariants, ctx, "invariant")
         dec = self.clause_codes(specs.decreases, ctx, "decreases") if specs.decreases else []

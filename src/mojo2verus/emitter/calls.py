@@ -2068,7 +2068,7 @@ class CallsMixin:
             return (code, sig.ret) if ctx.bv else (f"({code} as int)", SPECINT)
         return code, sig.ret
 
-    # ---- async (coroutines are lazy: the body runs when awaited; docs/semantics-facts.md, Phase 4a)
+    # ---- async (coroutines are lazy: the body runs when awaited; docs/semantics-facts.md)
 
     @staticmethod
     def arg_root(a: A.Expr) -> Optional[str]:
