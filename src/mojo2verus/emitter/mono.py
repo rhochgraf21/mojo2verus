@@ -14,7 +14,7 @@ from .common import (Binding, Ctx, FloatConst, FnRef, FnSig, GenFnRef, LocalExpr
 
 
 class MonoMixin:
-    # ------------------------------------------------------------- monomorphization (§7)
+    # ------------------------------------------------------------- monomorphization
 
     def typeref_expr(self, t: A.TypeRef) -> A.Expr:
         """A type argument as an expression (for substitution into an alias's value)."""
@@ -501,7 +501,7 @@ class MonoMixin:
         return sig
 
     def generic_call(self, name: str, e: A.Call, ctx: Ctx) -> tuple[str, RType]:
-        """Resolve a call to a generic function: bind its parameters, instantiate, then call (§7)."""
+        """Resolve a call to a generic function: bind its parameters, instantiate, then call."""
         errors = []
         for d in self.generic_fns[name]:
             call = e
@@ -869,7 +869,7 @@ class MonoMixin:
                       "is_little_endian": True, "is_big_endian": False}
 
     def const_eval(self, e: A.Expr):  # -> int | bool
-        """Exact (arbitrary-precision) evaluation of comptime expressions (P11): ints and Bools."""
+        """Exact (arbitrary-precision) evaluation of comptime expressions: ints and Bools."""
         if isinstance(e, A.KwArg):
             e = e.value  # `f[width=4]()` read positionally by a builtin (`unsafe_load`, `vectorize`, ...)
         if isinstance(e, A.Subscript) and isinstance(e.value, A.Name) and e.value.id in self.param_aliases \
@@ -1122,7 +1122,7 @@ class MonoMixin:
                     and not (t.kind == "thinfn" and isinstance(p.default, A.Lambda) and p.default.captures in (None, [])) \
                     and not (isinstance(p.default, A.StrLit) and ("m2v_opaque" in d.other_decorators
                                                                   or t.kind == "string")):
-                raise err(p.default.span, "default values must be literals or comptime constants (P12)")
+                raise err(p.default.span, "default values must be literals or comptime constants")
             if t.kind == "span":
                 # the base slice (`&[T]` / `&mut [T]`) plus hidden offset and length arguments
                 if p.convention not in ("read",) or by_ref:

@@ -1,4 +1,4 @@
-// Phase 5e: a generated InvariantPredicate calling a spec function, AtomicInvariant::new, and
+// a generated InvariantPredicate calling a spec function, AtomicInvariant::new, and
 // open_atomic_invariant! with one atomic step per opening (compare_exchange results read after the block).
 #![allow(non_camel_case_types)]
 use vstd::prelude::*;

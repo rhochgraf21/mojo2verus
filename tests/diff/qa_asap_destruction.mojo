@@ -1,5 +1,5 @@
 # check-flags: --wrapping
-# ASAP destruction (batch 4): Mojo runs a destructor right after the value's last use. This pins the order
+# ASAP destruction: Mojo runs a destructor right after the value's last use. This pins the order
 # observed in Mojo 1.2 (docs/semantics-facts.md): declarations, field accesses and call arguments, branches
 # (the branch that does not use a value destroys it first), raise and return paths, owned arguments, the
 # generated destructor (fields in declaration order), field ASAP order in an explicit one, loops.

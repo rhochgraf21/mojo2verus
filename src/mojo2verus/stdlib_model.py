@@ -40,11 +40,11 @@ MODEL: dict[str, str] = {
     "builtin.len.len": "precise",
     "builtin.range.range": "precise",
     "builtin.reversed.reversed": "precise",
-    # Phase D: `for i, x in enumerate(xs)` / zip over Lists; swap of two places; any/all of a List[Bool];
+    # `for i, x in enumerate(xs)` / zip over Lists; swap of two places; any/all of a List[Bool];
     # debug_assert as a proof obligation
     "iter.enumerate": "precise", "iter.zip": "precise", "builtin.swap.swap": "precise",
     "builtin.bool.any": "precise", "builtin.bool.all": "precise", "builtin.debug_assert.debug_assert": "precise",
-    # std.bit on integer scalars (Phase D)
+    # std.bit on integer scalars
     **{f"bit.bit.{n}": "precise" for n in ("count_leading_zeros", "count_trailing_zeros", "pop_count", "bit_not",
                                            "bit_width", "log2_floor", "log2_ceil", "next_power_of_two",
                                            "prev_power_of_two")},
@@ -70,7 +70,6 @@ MODEL: dict[str, str] = {
                "__init__ __len__ __eq__ __ne__ __add__ __iadd__ __getitem__ __contains__ as_bytes byte_length "
                "count count_codepoints endswith find islower isupper join lower lstrip replace rfind rstrip split "
                "startswith strip upper "
-               # Phase D
                "__lt__ __bool__ __int__ __mul__ removeprefix removesuffix ascii_ljust "
                "ascii_rjust ascii_center is_ascii_digit"),
     "collections.string.string.atol": "precise",
@@ -85,7 +84,7 @@ MODEL: dict[str, str] = {
     "memory.pointer.Pointer": "precise",
     "algorithm.backend.vectorize.vectorize": "precise",
     "io.io.print": "precise",
-    # std.testing (Phase D): each assertion raises exactly when its check fails; messages are not modeled
+    # std.testing: each assertion raises exactly when its check fails; messages are not modeled
     **{f"testing.testing.{n}": "precise" for n in "assert_true assert_false assert_equal assert_not_equal "
                                                   "assert_raises".split()},
     **_methods("testing.testing.assert_raises", "__init__ __enter__ __exit__"),

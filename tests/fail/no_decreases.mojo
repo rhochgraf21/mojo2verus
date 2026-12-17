@@ -1,5 +1,5 @@
 # expect-error: decreases
-# Verus checks termination of loops by default (P23).
+# Verus checks termination of loops by default.
 def spin(n: Int) -> Int:
     var i = 0
     while i < n:

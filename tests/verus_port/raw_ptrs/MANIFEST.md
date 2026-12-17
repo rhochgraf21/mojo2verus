@@ -4,7 +4,7 @@
 
 | case | status | reason / notes | verdict match |
 |---|---|---|---|
-| basics | not portable | raw pointer views (`x@.addr`, provenance, metadata), `with_addr`, casts between pointee types; 5 of its 9 expected failures are about those. The `test_manipulating*` / `test_ptr_*_different` / `test_ptr_*_uninit` functions (typed `PointsTo` discipline) would map to m2v `PPtr`/`PtrPointsTo` (Phase 5d), but a raw `*mut u8` parameter with an unrelated token (`assume(x == pt.ptr())`) has no counterpart: a PPtr's permission is only created with it, and the case is one verdict | n/a |
+| basics | not portable | raw pointer views (`x@.addr`, provenance, metadata), `with_addr`, casts between pointee types; 5 of its 9 expected failures are about those. The `test_manipulating*` / `test_ptr_*_different` / `test_ptr_*_uninit` functions (typed `PointsTo` discipline) would map to m2v `PPtr`/`PtrPointsTo`, but a raw `*mut u8` parameter with an unrelated token (`assume(x == pt.ptr())`) has no counterpart: a PPtr's permission is only created with it, and the case is one verdict | n/a |
 | pointer_cast_to_ints | not portable | pointer-to-integer casts and `x@.addr` | n/a |
 | pointer_cast_slice_and_str | not portable | slice/str fat-pointer casts and metadata | n/a |
 | pointer_exec_eq_is_not_spec_eq | not portable | exec pointer equality vs spec equality of unrelated pointer params (Mojo pointer params are region offsets; aliasing params rejected) | n/a |

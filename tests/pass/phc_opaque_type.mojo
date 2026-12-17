@@ -1,4 +1,4 @@
-# Phase C, step 2: an unmodeled stdlib struct (Deque) is an opaque type. Its initializers and methods come from the
+# step 2: an unmodeled stdlib struct (Deque) is an opaque type. Its initializers and methods come from the
 # stdlib source and have no specification; `len(d)` calls `__len__`; `.copy()` is an opaque copy, and a user struct
 # holding one is copyable. The default `capacity = Self.default_capacity` is a placeholder, so the run stops there
 # and is "not comparable".

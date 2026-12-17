@@ -1,18 +1,12 @@
-"""Parse Mojo source into a lib2to3 concrete syntax tree using the vendored mblack grammar."""
+"""Parse Mojo source into a lib2to3 concrete syntax tree using the parser in mblack, Modular's Mojo formatter."""
 
 from __future__ import annotations
 
-import os
-import sys
 from dataclasses import dataclass
 
-_VENDOR = os.path.join(os.path.dirname(__file__), "_vendor")
-if _VENDOR not in sys.path:
-    sys.path.insert(0, _VENDOR)
-
-from mblib2to3 import pygram, pytree  # noqa: E402
-from mblib2to3.pgen2 import driver, token  # noqa: E402
-from mblib2to3.pgen2.parse import ParseError  # noqa: E402
+from mblib2to3 import pygram, pytree
+from mblib2to3.pgen2 import driver, token
+from mblib2to3.pgen2.parse import ParseError
 
 pygram.initialize(None)
 _DRIVER = driver.Driver(pygram.mojo_grammar)

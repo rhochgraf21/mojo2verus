@@ -1,6 +1,6 @@
 # expect-unverified
 # check-flags: --wrapping
-# The lifecycle pages' patterns (batch 4): an origin-erased pointer to a local (`recorder`, run-time only, so
+# The lifecycle pages' patterns: an origin-erased pointer to a local (`recorder`, run-time only, so
 # this does not verify), destructors recording into it, the documented `a + (b - c) * d` order, `_ = x` as a last
 # use, named `deinit` methods of `not Deinitable` types, `T.__deinit__(value^)`, and an Allocation field printed
 # through `unsafe_span()`.

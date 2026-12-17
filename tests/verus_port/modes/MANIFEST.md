@@ -2,7 +2,7 @@
 
 139 cases: 13 ported (7 verdicts match today), 126 not portable.
 
-Phase 5c (tracked tokens): a Verus `tracked struct` / tracked-only struct is a `@ghost struct T(Movable)` whose fields are ghost;
+Tracked tokens: a Verus `tracked struct` / tracked-only struct is a `@ghost struct T(Movable)` whose fields are ghost;
 token parameters are `t: T` (`Tracked<&T>`), `mut t: T` (`Tracked<&mut T>`), `var t: T` (`Tracked<T>`, call with `t^`).
 `Ghost<T>`/`Tracked<T>` wrapper values themselves have no counterpart; ghost locals are `ghost(...)`.
 
@@ -48,7 +48,7 @@ token parameters are `t: T` (`Tracked<&T>`), `mut t: T` (`Tracked<&mut T>`), `va
 | test_mut_arg_fail5 | not portable | `&mut` of a ghost/tracked field of a plain struct passed to a proof fn (tracked `bool`, field-level modes) | n/a |
 | test_mut_arg_fail6 | not portable | `&mut` of a ghost/tracked field of a plain struct passed to a proof fn (tracked `bool`, field-level modes) | n/a |
 | test_proof_fn_call_fail | not portable | #[ignore] in Verus; also use of a moved tracked value: Mojo's own move checker rejects the port at `mojo build` | n/a |
-| test_associated_proof_fn_call_pass | ported | `#[verifier::proof] struct Node` -> `@ghost struct`; `&self` proof methods; the spec-mode `other_node` param -> read token param | no — gap: `@ghost` token structs not translated yet (Phase 5c) |
+| test_associated_proof_fn_call_pass | ported | `#[verifier::proof] struct Node` -> `@ghost struct`; `&self` proof methods; the spec-mode `other_node` param -> read token param | no — gap: `@ghost` token structs not translated yet |
 | test_associated_proof_fn_call_fail_1 | not portable | Rust name-resolution error (`other_node` undefined): Mojo rejects at `mojo build` | n/a |
 | test_associated_proof_fn_call_fail_2_regression_124 | not portable | use of a moved tracked value: Mojo's own move checker rejects the port at `mojo build` | n/a |
 | assign_from_proof | not portable | `#[verifier::spec]` parameters of exec fns / spec tuples have no Mojo counterpart | n/a |
@@ -87,7 +87,7 @@ token parameters are `t: T` (`Tracked<&T>`), `mut t: T` (`Tracked<&mut T>`), `va
 | temp_vars_are_hygienic2 | not portable | `Ghost<T>`/`Tracked<T>` wrapper values (`Ghost(..)`, `@`, `.get()`, `.borrow_mut()`) have no Mojo counterpart | n/a |
 | fn_param_wrappers | not portable | `Ghost<T>`/`Tracked<T>` wrapper values (`Ghost(..)`, `@`, `.get()`, `.borrow_mut()`) have no Mojo counterpart (`Ghost<int>` parameters) | n/a |
 | fn_param_wrappers_mut_no_modify_ghost | not portable | `Ghost<T>`/`Tracked<T>` wrapper values (`Ghost(..)`, `@`, `.get()`, `.borrow_mut()`) have no Mojo counterpart | n/a |
-| fn_param_wrappers_mut | ported | `struct S(int)` -> `@ghost struct S(Movable)` with ghost field `v`; `Tracked<&mut S>` -> `mut t: S`, `Tracked<S>` -> `var t: S`, `let tracked mut t2 = t1` -> `var t2 = t1^`; `*final(t) == *old(t)` -> `t.v == old(t).v` | no — gap: `@ghost` token structs not translated yet (Phase 5c) |
+| fn_param_wrappers_mut | ported | `struct S(int)` -> `@ghost struct S(Movable)` with ghost field `v`; `Tracked<&mut S>` -> `mut t: S`, `Tracked<S>` -> `var t: S`, `let tracked mut t2 = t1` -> `var t2 = t1^`; `*final(t) == *old(t)` -> `t.v == old(t).v` | no — gap: `@ghost` token structs not translated yet |
 | fn_param_wrappers_mut_fail1 | not portable | `Ghost<T>`/`Tracked<T>` wrapper values (`Ghost(..)`, `@`, `.get()`, `.borrow_mut()`) have no Mojo counterpart | n/a |
 | fn_param_wrappers_mut_fail2 | not portable | `Ghost<T>`/`Tracked<T>` wrapper values (`Ghost(..)`, `@`, `.get()`, `.borrow_mut()`) have no Mojo counterpart | n/a |
 | fn_param_wrappers_mut_fail3 | not portable | `Ghost<T>`/`Tracked<T>` wrapper values (`Ghost(..)`, `@`, `.get()`, `.borrow_mut()`) have no Mojo counterpart | n/a |
@@ -109,7 +109,7 @@ token parameters are `t: T` (`Tracked<&T>`), `mut t: T` (`Tracked<&mut T>`), `va
 | old_in_exec_mode_issue922 | not portable | `old(x)` in exec code: `old` is erased only in spec positions, so `mojo build` rejects the unknown name first | n/a |
 | match_tracked_ghost_field | not portable | tracked fields inside tracked structs / destructuring or `..` update of tokens (m2v tokens have ghost fields only; no token destructuring) | n/a |
 | empty_tuple_ghost | not portable | `Ghost<T>`/`Tracked<T>` wrapper values (`Ghost(..)`, `@`, `.get()`, `.borrow_mut()`) have no Mojo counterpart | n/a |
-| old_is_spec_issue963 | ported | `tracked m: &X` / `&mut X` -> `m: X` / `mut m: X`; `g(&*old(m))` -> `g(old(m))` | yes (rejected at translate, but only because `@ghost` is unsupported; recheck after Phase 5c) |
+| old_is_spec_issue963 | ported | `tracked m: &X` / `&mut X` -> `m: X` / `mut m: X`; `g(&*old(m))` -> `g(old(m))` | yes (rejected at translate, but only because `@ghost` is unsupported) |
 | axiom_with_body | not portable | `axiom fn` has no Mojo counterpart | n/a |
 | nonaxiom_without_body | not portable | bodiless proof fn (Rust `;` body) has no Mojo counterpart | n/a |
 | loop_decreases_clause_spec_check | ported | `loop decreases foo()` -> `while True: decreases(foo())` | no — automatic spec version of the pure exec fn `foo` is accepted in `decreases` (cf. KNOWN_DIFFERENCES "automatic spec versions"); the loop then fails its decreases check |
@@ -131,7 +131,7 @@ token parameters are `t: T` (`Tracked<&T>`), `mut t: T` (`Tracked<&mut T>`), `va
 | ghost_explicit_type_arg_in_spec | not portable | `Ghost<T>`/`Tracked<T>` wrapper values (`Ghost(..)`, `@`, `.get()`, `.borrow_mut()`) have no Mojo counterpart | n/a |
 | ghost_explicit_type_arg_mismatch | not portable | `Ghost<T>`/`Tracked<T>` wrapper values (`Ghost(..)`, `@`, `.get()`, `.borrow_mut()`) have no Mojo counterpart | n/a |
 | match_in_pure_expr | not portable | not a mode test (match in requires/assert over a custom Option enum); covered by match.rs | n/a |
-| mode_checking_in_return_stmt_with_unit_return | ported | spec fn returning a token passed to a `var` token param of a proof fn | yes (rejected at translate, but only because `@ghost` is unsupported; recheck after Phase 5c) |
+| mode_checking_in_return_stmt_with_unit_return | ported | spec fn returning a token passed to a `var` token param of a proof fn | yes (rejected at translate, but only because `@ghost` is unsupported) |
 | builtin_add_fail_issue2703 | not portable | Verus builtins `add`/`spec_neg` named in exec code | n/a |
 | builtin_spec_neg_fail_issue2703 | not portable | Verus builtins `add`/`spec_neg` named in exec code | n/a |
 | exec_attr_proof_fn_issue3147 | not portable | conflicting/repeated Verus mode attributes (`#[verifier::exec]` + `proof fn`) | n/a |

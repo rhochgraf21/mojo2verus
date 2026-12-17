@@ -212,7 +212,7 @@ def main() -> int:
     inf = sum(r.get("informative", 0) for r in results)
     print(f"{count} programs: {counts}; {probes} wrong claims checked (each must fail); {inf} informative "
           f"(the true value was proved); {inc} true claims not proved (incompleteness)")
-    return 0
+    return int(not probes or any(r["outcome"] in {"ERROR", "UNSOUND"} for r in results))
 
 
 if __name__ == "__main__":

@@ -16,6 +16,7 @@ def sum_to(n: Int) -> Int:
     while i < n:
         invariant(0 <= i and i <= n)
         invariant(s == triangle(i))
+        invariant(s <= 1000 * i)
         decreases(n - i)
         prove(triangle(i + 1) == triangle(i) + i, by=nonlinear)
         s += i
@@ -33,13 +34,15 @@ Specs are plain Mojo, so the file still builds and runs with `mojo`. Overflow, b
 
 ## Install
 
-Python 3.11+, a C compiler.
+x86-64 Linux or Apple silicon macOS, a C compiler. Python and its packages are managed with [uv](https://docs.astral.sh/uv/).
 
 ```bash
 scripts/setup.sh   # Mojo, Rust, Z3 and Verus, pinned (see TOOLCHAIN.md); building Verus takes ~15 min
 source env.sh
-mojo2verus check tests/pass/sum_to.mojo --diff
+uv run mojo2verus check tests/pass/sum_to.mojo --diff
 ```
+
+To translate without verifying (no Mojo or Verus needed): `scripts/setup.sh --translate-only`, then `uv run mojo2verus translate FILE`.
 
 ## Specs
 
@@ -75,7 +78,7 @@ What is covered, per feature and stdlib package: [docs/COVERAGE.md](docs/COVERAG
 ## Tests
 
 ```bash
-python3 tests/run_tests.py
+uv run tests/run_tests.py
 ```
 
 ## About

@@ -1,4 +1,4 @@
-"""Produce the spec-erased copy of a Mojo file that `mojo build` sees (plan §2, pitfall P33).
+"""Produce the spec-erased copy of a Mojo file that `mojo build` sees.
 
 Spec decorators and whole `@spec`/`@proof` functions are replaced by spaces; spec statements are
 replaced by `pass` padded with spaces. Line and column positions of all remaining code are unchanged,

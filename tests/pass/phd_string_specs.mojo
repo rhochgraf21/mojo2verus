@@ -1,4 +1,4 @@
-# Phase D: the String models' specifications are usable in proofs (justification widths, repetition length,
+# the String models' specifications are usable in proofs (justification widths, repetition length,
 # prefix removal).
 
 

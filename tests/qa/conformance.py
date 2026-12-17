@@ -1,4 +1,4 @@
-"""Conformance of the precise stdlib models (Phase D): random-input programs per API family, Mojo against the
+"""Conformance of the precise stdlib models: random-input programs per API family, Mojo against the
 translation.
 
     .venv/bin/python tests/qa/conformance.py [-n 20] [-j 4] [--seed 0] [family ...]

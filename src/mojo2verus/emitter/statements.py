@@ -1188,7 +1188,7 @@ class StatementsMixin:
             return
         raise err(sp, f"unsupported statement {type(s).__name__}")
 
-    # ------------------------------------------------------------- spec twins (P30)
+    # ------------------------------------------------------------- spec twins
 
     def spec_type(self, t: RType) -> RType:
         if t.is_int:
@@ -1227,6 +1227,7 @@ class StatementsMixin:
             return None
         tsig = self._twin_sig(sig)
         self.twin_busy.add(key)
+        known = set(self.instances)
         saved = (self.tenv, self.cur_struct, self.cur)
         self.tenv = dict(self.structs[sig.owner].tenv) if sig.owner else dict(sig.tenv)
         self.cur_struct = sig.owner
@@ -1249,6 +1250,7 @@ class StatementsMixin:
                         info = p.type.int_info
                         when.append((f"{info.min} <= {rname(p.name)} && {rname(p.name)} <= {info.max}", BOOL))
         except TranslateError:
+            self.drop_opaque_instances(known)
             self.twins[key] = None
             return None
         finally:
@@ -1265,6 +1267,16 @@ class StatementsMixin:
         self.twins[key] = (tsig, lines)
         return replace(tsig, params=[replace(tp, hidden=p.hidden) for tp, p in zip(tsig.params, sig.params)])
 
+    def drop_opaque_instances(self, known: set[str]) -> None:
+        """Forget the opaque stdlib instances requested since `known` by a twin that did not translate. They may be
+        over mathematical ints, which no executable function takes. (An opaque function has no twin, so no other
+        twin refers to one; an executable call that needs one requests it again.)"""
+        for k in [k for k in self.instances if k not in known]:
+            sig = self.instances[k]
+            if "m2v_opaque" in sig.decl.other_decorators:
+                del self.instances[k]
+                self.pending_fns[:] = [p for p in self.pending_fns if p is not sig]
+
     def is_wrapping(self, sig: FnSig) -> bool:
         return sig.wrapping or "wrapping" in sig.decl.specs.flags or self.wrapping_default
 
@@ -1273,7 +1285,7 @@ class StatementsMixin:
         return replace(sig, params=params, ret=self.spec_type(sig.ret), mode="spec", rust=f"m2v_spec_{sig.rust}",
                        fn_params={})
 
-    # ------------------------------------------------------------- closures (lambda lifting, §10)
+    # ------------------------------------------------------------- closures (lambda lifting)
 
     def nested_def(self, s: A.NestedDef, ctx: Ctx) -> None:
         f = self.origin_mut_params(s.func)
@@ -2673,7 +2685,7 @@ class StatementsMixin:
         self.line(f"return {value};" if value else "return;", sp)
 
     def run_finallies(self, ctx: Ctx, upto: int, sp: Span, only: Optional[set[int]] = None) -> None:
-        """Emit the `finally` bodies of try frames [0, upto) from innermost to outermost (P9)."""
+        """Emit the `finally` bodies of try frames [0, upto) from innermost to outermost."""
         for i in range(upto - 1, -1, -1):
             f = ctx.try_stack[i]
             if only is not None and i not in only:
@@ -2704,7 +2716,7 @@ class StatementsMixin:
         st = ctx.init
         if st is not None and not st.built and isinstance(target, A.Attribute) \
                 and isinstance(target.value, A.Name) and target.value.id == "self":
-            # field initialization in __init__ (P26)
+            # field initialization in __init__
             fname = target.attr
             ftypes = dict(st.fields)
             if fname not in ftypes:
@@ -2868,7 +2880,7 @@ class StatementsMixin:
                 raise err(e.span, f"mutating `{e.id}` while it is borrowed (by a loop over it or a `ref` binding)")
             if e.id == "self":
                 if ctx.init is not None and not ctx.init.built:
-                    raise err(e.span, "using `self` before every field is initialized (P26)")
+                    raise err(e.span, "using `self` before every field is initialized")
                 if v.conv == "read":
                     raise err(e.span, "cannot mutate `self` in a method with immutable self (use `mut self`)")
                 return v.rust, v.type
@@ -2947,7 +2959,7 @@ class StatementsMixin:
         return True
 
     def testing_stmt(self, e: A.Expr, ctx: Ctx) -> Optional[A.Stmt]:
-        """Phase D: a `std.testing` assertion is the check its stdlib body makes (testing/testing.mojo): it raises
+        """a `std.testing` assertion is the check its stdlib body makes (testing/testing.mojo): it raises
         exactly when the check fails. `assert_true(v)` is `if not v: raise E`; `assert_equal(a, b)` is
         `if a != b: raise E` (Mojo's `!=` on the argument types, as the stdlib body uses). `E` is
         `MojoError::assertion()`: proofs know nothing about its message, and showing it at run time stops the
@@ -3140,7 +3152,7 @@ class StatementsMixin:
                 raise err(sp, f"print({name}=...) must be a string literal")
         sep_s = sep.value if isinstance(sep, A.StrLit) else " "
         end_s = end.value if isinstance(end, A.StrLit) else "\n"
-        # Mojo evaluates every argument before printing anything (P6).
+        # Mojo evaluates every argument before printing anything.
         values: list[Optional[tuple[str, RType]]] = []
         args = list(e.args)
         for i, a in enumerate(args):

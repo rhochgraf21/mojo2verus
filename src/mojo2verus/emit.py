@@ -1,10 +1,10 @@
-"""Emit Verus Rust from the translator AST (plan §3–§11; phases 1–2).
+"""Emit Verus Rust from the translator AST.
 
 Every emitted statement line carries a `// @m file:line:col` marker; `cli.py` uses these to map
 Verus diagnostics back to Mojo.
 
 Expression emission may need statements to run first (raising calls become a `match` that propagates the
-error, P6). Those are queued on `Ctx.pre` and flushed by `Emitter.line` right before the statement that
+error). Those are queued on `Ctx.pre` and flushed by `Emitter.line` right before the statement that
 needed them, which keeps Mojo's evaluation order.
 """
 
@@ -56,9 +56,9 @@ class Emitter(ResolveMixin, MemoryMixin, SignaturesMixin, MonoMixin, ProgramMixi
         self.tokens: dict[str, TokenInfo] = {}
         self.m2v_imported = False
         self.unmodeled: dict[str, str] = {}  # imported names the translator does not model -> rejection message
-        self.opaque_fns: dict[str, str] = {}  # opaque stdlib functions (Phase C) -> qualified name
-        self.opaque_types: set[str] = set()  # opaque stdlib structs (Phase C, step 2)
-        self.testing_names: set[str] = set()  # std.testing assertions imported (Phase D)
+        self.opaque_fns: dict[str, str] = {}  # opaque stdlib functions -> qualified name
+        self.opaque_types: set[str] = set()  # opaque stdlib structs
+        self.testing_names: set[str] = set()  # std.testing assertions imported
         self.owned_imported = False  # std.memory.OwnedPointer (represented by the value it owns)
         self.arc_imported = False  # std.memory.ArcPointer (a shared cell; opaque to proofs)
         self.math_consts: dict[str, str] = {}  # bound name -> the exact literal text (std.math constants)
@@ -81,7 +81,7 @@ class Emitter(ResolveMixin, MemoryMixin, SignaturesMixin, MonoMixin, ProgramMixi
         self.decl_only_structs: dict[str, A.StructDef] = {}  # structs with custom copy/move initializers
         self.ref_fns: dict[tuple[Optional[str], str], tuple[A.FuncDef, A.Expr, bool]] = {}  # `-> ref[...]`
         self.ptr_ref_fns: set[tuple[str, str]] = set()  # methods returning `Pointer(to=self...)` (made ref methods)
-        self.bit_names: set[str] = set()  # std.bit functions imported (Phase D)
+        self.bit_names: set[str] = set()  # std.bit functions imported
         self.opaque_same_ret: dict[str, bool] = {}  # every overload of an opaque function has the same result type
         self.opaque_unusable: dict[str, list[str]] = {}  # opaque overloads left out, and why
         self._program_names: Optional[set[str]] = None

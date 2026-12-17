@@ -1,4 +1,4 @@
-# `__init__` may read a field it has already initialized (Mojo checks the order; P26): `self.y = self.x + 1`.
+# `__init__` may read a field it has already initialized (Mojo checks the order): `self.y = self.x + 1`.
 struct P:
     var x: Int
     var y: Int

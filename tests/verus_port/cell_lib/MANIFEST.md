@@ -4,7 +4,7 @@
 
 PCell ports use `from m2v import PCell, PointsTo` (mojo_lib/m2v). Each test body sits in `def test()` / `def f()` as in Verus.
 
-Phase 5d: the `ptr_*` cases test the typed `PointsTo<u32>` permission discipline (pointer match, init state) of
+the `ptr_*` cases test the typed `PointsTo<u32>` permission discipline (pointer match, init state) of
 raw pointers; the raw allocation plumbing (`allocate` + `into_typed` + `as *mut u32`, layout facts) is exactly
 how vstd builds `simple_pptr::PPtr::empty`, so they are ported with `from m2v import PPtr, PtrPointsTo`:
 `ptr_mut_write` -> `put` (uninit) / `write` (init), `ptr_mut_read` -> `take`, `ptr_ref` -> `read`,

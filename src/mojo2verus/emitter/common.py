@@ -252,7 +252,7 @@ class StructInfo:
 
 @dataclass
 class TokenInfo:
-    """A `@ghost` struct (Phase 5c): a Verus `tracked struct` whose fields are ghost values (or other tokens);
+    """A `@ghost` struct: a Verus `tracked struct` whose fields are ghost values (or other tokens);
     Mojo enforces that it is moved, never copied (and, with `@explicit_destroy`, never dropped)."""
     name: str
     decl: A.StructDef
@@ -262,7 +262,7 @@ class TokenInfo:
 
 @dataclass
 class SpanRec:
-    """A Mojo `Span` (Phase 5b): a window `[off, off + len)` over its base variable (a List or Array variable, or a
+    """A Mojo `Span`: a window `[off, off + len)` over its base variable (a List or Array variable, or a
     Span parameter's slice). `off`/`len` are immutable i64 codes; reads and writes act on the base directly, so
     aliasing spans and the list itself always agree."""
     base: str  # the Mojo name of the base variable

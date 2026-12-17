@@ -48,7 +48,7 @@ struct PCell[T: ImplicitlyCopyable & Deinitable](Movable):
         return self.slot.value()
 
 
-# ---- Phase 5d: permissioned heap pointers (vstd `simple_pptr::PPtr` / `PointsTo`)
+# ---- permissioned heap pointers (vstd `simple_pptr::PPtr` / `PointsTo`)
 #
 #     var perm = PtrPointsTo[Node]()        # a fresh permission (not yet attached)
 #     var p = PPtr[Node](perm, Node(...))   # a new allocation holding the value; `perm` is its permission
@@ -103,7 +103,7 @@ struct PPtr[T: Copyable & Deinitable](ImplicitlyCopyable, Movable):
         return v^
 
 
-# ---- Phase 5d: a ghost map of tokens (vstd's tracked `Map<K, V>`), a field of a `@ghost` struct
+# ---- a ghost map of tokens (vstd's tracked `Map<K, V>`), a field of a `@ghost` struct
 #
 #     perms.tracked_insert(k, perm^)       # gives a permission to the map
 #     var perm = perms.tracked_remove(k)   # takes it back
@@ -140,7 +140,7 @@ struct AtomicCellId(ImplicitlyCopyable, Movable, Defaultable):
     def __init__(out self):
         pass
 
-# ---- Phase 5e: permission atomics (vstd `atomic::PAtomic*` / `Permission*`)
+# ---- permission atomics (vstd `atomic::PAtomic*` / `Permission*`)
 #
 #     var perm = PermissionU64()          # a fresh permission
 #     var a = PAtomicU64(perm, 5)         # vstd `let (a, Tracked(perm)) = PAtomicU64::new(5)`
@@ -1013,7 +1013,7 @@ struct PAtomicBool(ImplicitlyCopyable, Movable):
         return v
 
 
-# ---- Phase 5e: atomic invariants (vstd `invariant::AtomicInvariant`, `open_atomic_invariant!`)
+# ---- atomic invariants (vstd `invariant::AtomicInvariant`, `open_atomic_invariant!`)
 #
 #     @spec
 #     def counter_inv(k: AtomicCellId, p: PermissionU64) -> Bool: ...   # the predicate, by name

@@ -10,7 +10,7 @@ Nested `fn`/`const fn` items -> nested `def`s; nested `const C` -> local `compti
 | test_attr_syntax_items_without_nested_spec | not portable | `#[verus_spec(..)]` / `proof!` attribute syntax (same content as test_verus_items_without_nested_spec) | n/a |
 | test_attr_syntax_items_with_nested_spec | not portable | `#[verus_spec(..)]` attribute syntax (same content as test_verus_items_with_nested_spec) | n/a |
 | test_attr_syntax_items_ownership | not portable | `tracked` values in a const block (Rust move error) | n/a |
-| test_verus_items_without_nested_spec | ported | GAP (design: automatic spec twins, P30): the nested pure `f2` gets an exact spec twin, so `y == 5` is provable, while Verus knows nothing about the unspecified `f2` | no (expect fail 1, got ok) |
+| test_verus_items_without_nested_spec | ported | GAP (design: automatic spec twins): the nested pure `f2` gets an exact spec twin, so `y == 5` is provable, while Verus knows nothing about the unspecified `f2` | no (expect fail 1, got ok) |
 | test_verus_items_with_nested_spec | ported | | yes (ok) |
 | test_verus_items_ownership | not portable | `tracked` values in a const block (Rust move error) | n/a |
 | test_verus_items_ownership_nested | not portable | nested `tracked` proof fns (Rust move error) | n/a |

@@ -605,7 +605,7 @@ class Eval:
         return self.apply(self.funcs[n], args, e)
 
     def apply(self, d: A.FuncDef, args: list, e):
-        """A user function used in a spec: a `@spec` function, or a pure function's spec twin (P30)."""
+        """A user function used in a spec: a `@spec` function, or a pure function's spec twin."""
         if len(args) != len(d.params) or d.metaparams or getattr(e, "kwargs", None) or getattr(e, "params", None):
             raise Unknown("call shape")
         try:
@@ -1637,7 +1637,8 @@ def main() -> int:
                     print(f"{r['outcome']} {r.get('mode', 'random')} {r['file']}: "
                           f"{r.get('violations', r.get('why', ''))}"[:600], flush=True)
     summary(results)
-    return 0
+    return int(not any(r.get("checked") for r in results) or
+               any(r["outcome"] in {"VIOLATION", "CRASH", "TIMEOUT"} for r in results))
 
 
 def summary(results: list[dict]) -> None:

@@ -1,6 +1,6 @@
-"""Run the should-pass / should-fail corpus (plan §16, T2).
+"""Run the should-pass / should-fail corpus.
 
-pass/*.mojo must verify (and, if they have `main`, match `mojo run` output: T4).
+pass/*.mojo must verify (and, if they have `main`, match `mojo run` output).
 diff/*.mojo must verify and match `mojo run` output (with `# expect-unverified`, for run-time-only constructs
   such as untracked memory or function values with unprovable preconditions: verification must run and fail,
   and the unverified compiled translation must match).
@@ -32,7 +32,7 @@ def expectations(path):
 
 
 def verus_features(only):
-    """P36: probes of the Verus features the emitter relies on (or deliberately avoids)."""
+    """Probes of the Verus features the emitter relies on (or deliberately avoids)."""
     import subprocess
     failures = total = 0
     for path in sorted(glob.glob(os.path.join(HERE, "verus_features", "*.rs"))):
@@ -53,6 +53,7 @@ def verus_features(only):
 def main():
     only = sys.argv[1:]
     failures, total = verus_features(only)
+    compared = partial = 0
     for kind in ("pass", "diff", "fail"):
         for path in sorted(glob.glob(os.path.join(HERE, kind, "*.mojo"))):
             name = f"{kind}/{os.path.basename(path)}"
@@ -65,6 +66,7 @@ def main():
             r = check(os.path.relpath(path), out, skip_mojo=False, verus_args=[],
                       wrapping=any("--wrapping" in f for f in flags))
             problems = []
+            d = None
             unverified = kind == "diff" and re.search(r"^#\s*expect-unverified\b", open(path).read(), re.M)
             if unverified:
                 # run-time-only constructs (untracked memory): verification must fail on their unprovable
@@ -98,6 +100,12 @@ def main():
                             problems.append(f"no diagnostic mapped to Mojo line {ln}")
                     if problems:
                         problems.append(f"output (stage {r.stage}):\n{r.message}")
+            if d and d.ok:
+                if d.message.startswith("not comparable"):
+                    partial += 1
+                    print(f"{name}: {d.message}")
+                else:
+                    compared += 1
             dt = time.time() - t0
             status = "ok  " if not problems else "FAIL"
             print(f"{status} {name}  ({dt:.1f}s)")
@@ -105,7 +113,8 @@ def main():
                 print("     " + p.replace("\n", "\n     "))
             failures += bool(problems)
     print(f"\n{total - failures}/{total} passed")
-    return 1 if failures else 0
+    print(f"Differential runs: {compared} complete matches, {partial} prefix comparisons")
+    return int(bool(failures) or not total)
 
 
 if __name__ == "__main__":

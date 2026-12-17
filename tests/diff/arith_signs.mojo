@@ -1,4 +1,4 @@
-# Differential test for P2: Mojo's `//`, `%` (floor) and `/` (truncating) over all sign combinations.
+# Mojo's `//`, `%` (floor) and `/` (truncating) over all sign combinations.
 def main():
     for a in range(-9, 10):
         for b in range(-4, 5):

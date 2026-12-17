@@ -1,4 +1,4 @@
-# Phase 5a String methods: exact Mojo results (compared with `mojo run`) and their specs.
+# String methods: exact Mojo results (compared with `mojo run`) and their specs.
 def main():
     var t = String("  Hello, World  ").strip()
     prove(t == "Hello, World")

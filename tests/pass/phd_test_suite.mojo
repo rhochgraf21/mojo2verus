@@ -1,5 +1,5 @@
 # check-flags: --wrapping
-# Phase D: `TestSuite.discover_tests[__functions_in_module()]().run()` runs every `test_*` function in order (a failure
+# `TestSuite.discover_tests[__functions_in_module()]().run()` runs every `test_*` function in order (a failure
 # is recorded and the others still run), then raises if one failed. Every test function is verified; the timed
 # report Mojo prints on success is not reproduced, so the run is compared up to it.
 from std.testing import assert_equal, assert_true, TestSuite

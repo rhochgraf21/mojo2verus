@@ -810,14 +810,14 @@ class SignaturesMixin:
         if bound != name or not name:
             return False  # renamed imports and module imports: not modeled
         if module == "std.runtime._asyncrt" and name in self.RUNTIME_NAMES:
-            # Mojo's private task runtime (unstable API, modeled on the pinned Mojo 1.2.0; Phase 4a)
+            # Mojo's private task runtime (unstable API, modeled on the pinned Mojo 1.2.0)
             self.runtime_names.add(name)
             return True
         r = stdlib_names.resolve(module, name)
         if r is None:
             return False
         if name in self.TESTING_NAMES and r == stdlib_names.resolve("std.testing", name):
-            self.testing_names.add(name)  # Phase D: precise std.testing (`testing_stmt`)
+            self.testing_names.add(name)  # precise std.testing (`testing_stmt`)
             return True
         if r is not None and r == ("std.math.math", name) and name in ("Floorable", "Ceilable", "Truncable", "CeilDivable"):
             return True  # a trait name (for bounds and `conforms_to`; conformance of builtins is in BUILTIN_CONFORMANCE)
@@ -845,11 +845,11 @@ class SignaturesMixin:
             self.sys_layout_names.add(name)  # compile-time layout queries (`layout`)
             return True
         if name in self.BIT_NAMES and r == stdlib_names.resolve("std.bit", name):
-            self.bit_names.add(name)  # Phase D: precise std.bit on scalars (`bit_call`)
+            self.bit_names.add(name)  # precise std.bit on scalars (`bit_call`)
             return True
         if name in self.MODELED_HOMES and r == stdlib_names.resolve(self.MODELED_HOMES[name], name):
             if name in self.MEMORY_NAMES:
-                self.memory_imported = True  # pointers (Phase 4c): verified region model
+                self.memory_imported = True  # pointers: verified region model
             elif name == "vectorize":
                 self.vectorize_imported = True
             elif name == "abort":
@@ -866,7 +866,7 @@ class SignaturesMixin:
 
     def check_import(self, d: A.Import) -> None:
         if d.module == "m2v" and d.names and all(n in self.M2V_NAMES and not a for n, a in d.names):
-            self.m2v_imported = True  # mojo2verus's Mojo package: vstd's permissioned cells (Phase 5c)
+            self.m2v_imported = True  # mojo2verus's Mojo package: vstd's permissioned cells
             return
         if d.module != "std" and not d.module.startswith("std."):
             raise err(d.span, "only imports from the standard library are supported (single-file programs)")
@@ -947,7 +947,7 @@ class SignaturesMixin:
         return self._program_names
 
     def opaque_function(self, d: A.Import, bound: str, name: str) -> bool:
-        """Phase C: an unmodeled stdlib function the program calls is opaque. Its signature, parsed from the
+        """an unmodeled stdlib function the program calls is opaque. Its signature, parsed from the
         vendored source, becomes a `@trusted` declaration with no specification: proofs learn only the types of
         its results, and a `mut` argument may come back with any value. The executable body stops the program
         (`mojo_opaque_unrun`), so a differential run whose output depends on the call is "not comparable"."""
@@ -1047,7 +1047,7 @@ class SignaturesMixin:
         return next((x[9:] for x in fd.other_decorators if x.startswith("m2v_qual=")), fd.name)
 
     def opaque_struct(self, d: A.Import, bound: str, name: str) -> bool:
-        """Phase C, step 2: an unmodeled stdlib struct the program uses is an opaque type. Its header (parameters,
+        """step 2: an unmodeled stdlib struct the program uses is an opaque type. Its header (parameters,
         traits) and its public methods' signatures come from the vendored source; it has no fields the
         translation can see (a Verus `external_body` struct), and every method is opaque like an opaque function.
         A method none of whose overloads can be read or instantiated is absent, so calls to it are rejected."""
@@ -1501,7 +1501,7 @@ class SignaturesMixin:
         return seen == want
 
     def struct_methods(self, d: A.StructDef) -> list[A.FuncDef]:
-        """The struct's methods plus default methods from its traits; trait specs are inherited (§6)."""
+        """The struct's methods plus default methods from its traits; trait specs are inherited."""
         methods = [m for m in d.methods if not self.fieldwise_copy_move_init(m, d)]
         for tname in self.trait_closure([t.name for t in d.traits]):
             tr = self.traits[tname]
@@ -1566,7 +1566,7 @@ class SignaturesMixin:
                 try:
                     m = self.normalize_generic(m)
                     if m.metaparams:
-                        info.generic_methods.setdefault(m.name, []).append(m)  # instantiated per call (§7)
+                        info.generic_methods.setdefault(m.name, []).append(m)  # instantiated per call
                         continue
                     if m.where and not self.where_holds(m.where, {}):
                         continue  # a conditional method (`where conforms_to(T, ...)`): absent from this instance

@@ -2,7 +2,7 @@
 
     .venv/bin/python tools/syntax_inventory.py [-j 4]      # writes docs/SYNTAX-COVERAGE.md
 
-Every ```mojo block of the Mojo language reference and manual (third_party/modular/Mojo/docs/site/{reference,
+Every ```mojo block of the Mojo language reference and manual (third_party/modular-stdlib/Mojo/docs/site/{reference,
 manual}) is one sample, labeled with its page and section heading. A block without `main` is completed: module-level
 statements move into a `def main()`, and an empty `main` is added otherwise. A sample counts only when `mojo build`
 accepts it, because many blocks are fragments or show errors on purpose. Each counted sample is then translated
@@ -21,7 +21,7 @@ from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DOCS = os.path.join(ROOT, "third_party", "modular", "Mojo", "docs", "site")
+DOCS = os.path.join(ROOT, "third_party", "modular-stdlib", "Mojo", "docs", "site")
 sys.path.insert(0, os.path.join(ROOT, "src"))
 from mojo2verus.build import Unsupported  # noqa: E402
 from mojo2verus.cli import translate  # noqa: E402

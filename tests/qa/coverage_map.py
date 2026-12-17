@@ -34,7 +34,7 @@ def main() -> int:
         lines.append("| " + " | ".join(row) + " |")
     unreached, tests_only = [], []
     for f in files:
-        if os.path.basename(f) in ("__init__.py", "__main__.py") or "_vendor" in f:
+        if os.path.basename(f) in ("__init__.py", "__main__.py"):
             continue
         lines += ["", f"## {os.path.basename(f)}", "", "| Function | statements | tests | ports | fuzz | all |",
                   "|---|---|---|---|---|---|"]

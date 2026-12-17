@@ -1,4 +1,4 @@
-# Phase D: precise std.testing. Each assertion is the check its stdlib body makes, and raises exactly when it fails;
+# precise std.testing. Each assertion is the check its stdlib body makes, and raises exactly when it fails;
 # `with assert_raises([contains=...])` requires the body to raise (an error not containing the text propagates).
 # `String(e)` of an Error is its message.
 from std.testing import assert_equal, assert_true, assert_false, assert_not_equal, assert_raises

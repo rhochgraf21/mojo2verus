@@ -1,6 +1,6 @@
 # check-flags: --wrapping
 # Float scalars through DType: `Scalar[DType.float64]`, `Scalar[.float32](...)`, `.cast[DType.float64]()` of an Int,
-# and a function generic over its DType instantiated with a float. Floats are opaque to proofs (Phase C).
+# and a function generic over its DType instantiated with a float. Floats are opaque to proofs.
 def scale[dtype: DType](x: Scalar[dtype], k: Scalar[dtype]) -> Scalar[dtype]:
     return x * k
 

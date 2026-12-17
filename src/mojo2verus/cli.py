@@ -1,4 +1,4 @@
-"""mojo2verus command line: erase / translate / check (plan §13, §16)."""
+"""mojo2verus command line: erase / translate / check."""
 
 from __future__ import annotations
 
@@ -22,7 +22,7 @@ RUST_LOC = re.compile(r"-->\s+(\S+?):(\d+):(\d+)")
 
 
 def find_tool(name: str, env: str) -> Optional[str]:
-    return os.environ.get(env) or shutil.which(name)
+    return shutil.which(os.environ.get(env) or name)
 
 
 @dataclass
@@ -46,7 +46,7 @@ def erased_buildable(src: str, path: str) -> str:
     return erased
 
 
-# the `m2v` Mojo package (PCell/PointsTo, mapped to vstd's cells; Phase 5c)
+# the `m2v` Mojo package (PCell/PointsTo, mapped to vstd's cells)
 MOJO_LIB = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "mojo_lib")
 
 
@@ -121,13 +121,15 @@ def comparable_output(out: str) -> str:
 
 
 def differential(path: str, out_dir: str, verify: bool = True) -> Result:
-    """T4: compile the verified translation and compare its output with `mojo run` on the erased source.
+    """Compile the verified translation and compare its output with `mojo run` on the erased source.
 
     With `verify=False` the translation is compiled without verifying it: this tests what the translation means
     for programs that have no proofs (generated programs, mutants). Operations that are proof obligations in
     verified code (overflow outside @wrapping, out-of-range indexes) are then unchecked."""
     mojo = find_tool("mojo", "MOJO")
     verus = find_tool("verus", "VERUS")
+    if not mojo or not verus:
+        return Result(False, "differential", "both mojo and verus are required for --diff")
     erased_path = os.path.join(out_dir, "erased", os.path.basename(path))
     main_rs = os.path.join(out_dir, "crate", "main.rs")
     exe = os.path.join(out_dir, "translated.bin")
@@ -215,7 +217,12 @@ def main(argv: Optional[list[str]] = None) -> int:
             print(f"translated (NOT verified): {a.file}")
             return 0
         if r.ok:
-            print(f"verified: {a.file}")
+            if a.verus_arg or a.skip_mojo:
+                print(f"custom check succeeded (verification scope may be limited): {a.file}")
+            elif "NOT VERIFIED:" in r.message:
+                print(f"partially verified: {a.file}")
+            else:
+                print(f"verified: {a.file}")
             if r.message.strip():
                 print(r.message.strip())
             return 0

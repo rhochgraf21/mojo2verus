@@ -78,6 +78,9 @@ def run_one(path: str) -> dict:
 
 def main() -> int:
     args = sys.argv[1:]
+    report_only = "--report-only" in args
+    if report_only:
+        args.remove("--report-only")
     jobs = 4
     if args[:1] == ["-j"]:
         jobs, args = int(args[1]), args[2:]
@@ -108,7 +111,11 @@ def main() -> int:
         print(f"{len(kd)} known differences (tests/verus_port/KNOWN_DIFFERENCES.md): " +
               ", ".join(f"{c} {n}" for c, n in sorted(cats.items())))
     print(f"{len(other)} other mismatches")
-    return 0 if not other else 1
+    if not results:
+        return 1
+    if report_only:
+        return int(not passed or any(r["got"] == "ok" and not r["known"] for r in other))
+    return int(bool(other))
 
 
 def known_differences() -> dict[str, tuple[str, str]]:

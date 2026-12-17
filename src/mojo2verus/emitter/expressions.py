@@ -26,7 +26,7 @@ class ExpressionsMixin:
         return self.truthy(code, t, e.span, ctx)
 
     def truthy(self, code: str, t: RType, span: Span, ctx: Ctx) -> str:
-        """Mojo truthiness (P14)."""
+        """Mojo truthiness."""
         if t == BOOL:
             return code
         if t.is_integral:
@@ -373,7 +373,7 @@ class ExpressionsMixin:
         if isinstance(e, A.Attribute) and isinstance(e.value, A.Name) and e.value.id == "self" and not ctx.in_spec \
                 and ctx.init is not None and not ctx.init.built and e.attr in ctx.init.assigned:
             ft = dict(ctx.init.fields)[e.attr]
-            # a field already initialized in `__init__` (P26): its local (a non-trivial one is only borrowed or
+            # a field already initialized in `__init__`: its local (a non-trivial one is only borrowed or
             # copied by the consumer; a move out of it would leave the struct literal without it, which Rust rejects)
             return ctx.init.assigned[e.attr], ft
         if isinstance(e, A.Attribute) and e.attr == "mut" and isinstance(e.value, A.Call) \
@@ -496,7 +496,7 @@ class ExpressionsMixin:
             ft = want if want is not None and want.kind == "float" else RType("float", "Float64")
             return self.float_lit(A.FloatLit(e.span, self.math_consts[e.id]), ft, ctx)  # `pi`: a FloatLiteral
         if e.id == "self" and ctx.init is not None and not ctx.init.built and not ctx.in_spec:
-            raise err(e.span, "using `self` before every field is initialized (P26)")
+            raise err(e.span, "using `self` before every field is initialized")
         v = ctx.lookup(e.id)
         if v is not None and v.conv == "placeref":
             return self.expr(getattr(v, "place"), ctx, want, consume=consume)  # a `ref` alias reads its place
@@ -548,7 +548,7 @@ class ExpressionsMixin:
                 raise err(e.span, "`error` is only available in @ensures_err")
             raise self.unknown_name(e.span, "name", e.id)
         if e.id == "self" and ctx.init is not None and not ctx.init.built and not ctx.in_spec:
-            raise err(e.span, "using `self` before every field is initialized (P26)")
+            raise err(e.span, "using `self` before every field is initialized")
         if v.conv == "ghost" and not ctx.in_spec:
             raise err(e.span, f"ghost variable `{e.id}` used in executable code")
         if v.conv == "fnref":
@@ -612,13 +612,13 @@ class ExpressionsMixin:
         if v.conv == "mut" and v.type.trivial:
             return f"*{v.rust}", v.type
         if consume is True and v.type.kind in ("string", "arc"):
-            return f"{v.rust}.m2v_copy()", v.type  # String and ArcPointer are ImplicitlyCopyable (P8)
+            return f"{v.rust}.m2v_copy()", v.type  # String and ArcPointer are ImplicitlyCopyable
         if consume is True and v.type.kind == "optional" and v.type.args[0].kind in ("string", "arc"):
             return self.copy_expr(v.type, v.rust), v.type  # an Optional of an ImplicitlyCopyable value
         if consume is True and v.type.kind == "struct":
             info = self.structs[v.type.name]
             if info.implicitly_copyable and not info.is_copy:
-                # Mojo copies ImplicitlyCopyable values on use; Rust would move them (P8).
+                # Mojo copies ImplicitlyCopyable values on use; Rust would move them.
                 if not info.copy_ok:
                     raise err(e.span, f"implicit copy of `{info.name}` (fields cannot be copied yet)")
                 return f"{v.rust}.m2v_copy()", v.type
@@ -818,7 +818,7 @@ class ExpressionsMixin:
             name = {"+": "add", "-": "sub", "*": "mul", "//": "floordiv", "%": "floormod"}[e.op]
             return f"mojo_wrapping_{name}_{rust}({l}, {r})", t
         if e.op in BIN_ARITH:
-            # Strict mode: Verus proves the absence of overflow (P1).
+            # Strict mode: Verus proves the absence of overflow.
             return f"({l} {e.op} {r})", t
         if e.op in PRELUDE_DIV:
             return f"mojo_{PRELUDE_DIV[e.op]}_{rust}({l}, {r})", t
@@ -1435,7 +1435,7 @@ class ExpressionsMixin:
         return out
 
     def struct_eq(self, a: A.Expr, b: A.Expr, t: RType, op: str, ctx: Ctx, sp: Span) -> str:
-        """Executable `==` on structs calls the user's `__eq__` (P28)."""
+        """Executable `==` on structs calls the user's `__eq__`."""
         info = self.structs[t.name]
         # Mojo does not derive `!=` from `__eq__` (observed): each operator needs its own method.
         name = "__ne__" if op == "!=" else "__eq__"

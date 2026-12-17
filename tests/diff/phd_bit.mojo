@@ -1,4 +1,4 @@
-# Phase D: std.bit on integer scalars (Int, UInt8, Int8, UInt32), including 0, negatives and the type bounds;
+# std.bit on integer scalars (Int, UInt8, Int8, UInt32), including 0, negatives and the type bounds;
 # translated with --wrapping, where Mojo's own wrap-around (log2_floor(UInt8(0)) == 255) is reproduced.
 # next_power_of_two of an unsigned value above 2^(bits-1) is left out: Mojo shifts by the full width there.
 # check-flags: --wrapping

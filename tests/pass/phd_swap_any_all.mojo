@@ -1,4 +1,4 @@
-# Phase D: swap(a, b) exchanges two places (a proof sees the exchange); any/all of a List[Bool] are verified prelude
+# swap(a, b) exchanges two places (a proof sees the exchange); any/all of a List[Bool] are verified prelude
 # loops with exact specifications.
 @ensures(result)
 def check(a: Int, b: Int) -> Bool:

@@ -1,8 +1,8 @@
 # QA tools
 
-Four tools that test the translator itself rather than one program. Run them from the repository root after
-`source env.sh`, with the project's Python (`.venv/bin/python`). Results go to `out/qa/`. `docs/VALIDATION.md`
-records the latest results.
+Tools that test the translator itself rather than one program. Run them from the repository root after
+`source env.sh`, with `uv run`. Results go to `out/qa/`. `docs/VALIDATION.md`
+describes the reproducible run.
 
 | Tool | Checks | Needs | Time (4 cores) |
 |---|---|---|---|
@@ -13,7 +13,7 @@ records the latest results.
 ## vacuity.py
 
 ```
-.venv/bin/python tests/qa/vacuity.py [-j 4] [--ports] [filter ...]
+uv run tests/qa/vacuity.py [-j 4] [--ports] [filter ...]
 ```
 Inserts a probe (a call to a `requires false` proof function) at the entry of every executable and proof
 function and at the start of every loop body of each generated crate, and re-runs Verus. Every probe must fail.
@@ -28,7 +28,7 @@ function and at the start of every loop body of each generated crate, and re-run
 ## mutate.py
 
 ```
-.venv/bin/python tests/qa/mutate.py [-j 4] [--max 20] [filter ...]
+uv run tests/qa/mutate.py [-j 4] [--max 20] [filter ...]
 ```
 Makes single-change mutants of the executable lines of `tests/pass` and `tests/diff` programs (comparisons,
 arithmetic, boolean operators, integer literals ±1, deleted assignments) and checks each one. Mutants Mojo rejects
@@ -45,9 +45,9 @@ Files with `# check-flags:` are skipped. Mutants and their crates are kept in `o
 ## fuzz.py, gen.py and reduce.py
 
 ```
-.venv/bin/python tests/qa/fuzz.py [-j 4] [--resume] [--mojo-only] [--features a,b] [--no a,b] [first_seed] [count]
-.venv/bin/python tests/qa/gen.py SEED [feature,...]     # print one generated program
-.venv/bin/python tests/qa/reduce.py SEED                # shrink a failing seed to out/qa/fuzz/SEED/min.mojo
+uv run tests/qa/fuzz.py [-j 4] [--resume] [--mojo-only] [--features a,b] [--no a,b] [first_seed] [count]
+uv run tests/qa/gen.py SEED [feature,...]     # print one generated program
+uv run tests/qa/reduce.py SEED                # shrink a failing seed to out/qa/fuzz/SEED/min.mojo
 ```
 `gen.py` writes a random, well-typed program for a seed from feature generators (`FEATURES` in `gen.py`):
 - **scalar code:** `scalar`, `loops`, `bools`
@@ -81,7 +81,7 @@ one `mojo run` and one `verus --compile --no-verify`, about 2.5 s on 4 cores. Re
 - `rejected`: a clean "unsupported" error, counted per message
 - `mojo`: Mojo rejected the program, a generator bug (`--mojo-only` checks only this, quickly)
 - `mojo-bug`: Mojo failed on a valid program in a known way (`KNOWN_MOJO_BUGS` in `fuzz.py`)
-- `not-comparable`: the translation reached an opaque stdlib function (Phase C), which has no executable model. It
+- `not-comparable`: the translation reached an opaque stdlib function, which has no executable model. It
   printed `M2V-OPAQUE-UNRUN` and stopped, and its output up to that point matched Mojo's. Output that differs before
   the marker is still `DIVERGE`.
 
@@ -104,7 +104,7 @@ translator.
 ## prove_fuzz.py: the soundness oracle
 
 ```
-.venv/bin/python tests/qa/prove_fuzz.py [-j 4] [--features a,b] [--sabotage] [first_seed] [count]
+uv run tests/qa/prove_fuzz.py [-j 4] [--features a,b] [--sabotage] [first_seed] [count]
 ```
 Generates arithmetic-only programs (no bitwise operators, literal divisors, so Verus can compute the values). For
 each integer printed at the top level of `main`, it inserts two probes after the print:
@@ -124,7 +124,7 @@ Results: out/qa/fuzz_strict.jsonl. Use seeds that differ from wrapping runs (the
 ## spec_check.py: runtime spec checking
 
 ```
-.venv/bin/python tests/qa/spec_check.py [-j 2] [--samples 30] [--resume] [filter ...]
+uv run tests/qa/spec_check.py [-j 2] [--samples 30] [--resume] [filter ...]
 ```
 For every verified function with `@ensures` (pass, diff and ok ports), two modes:
 - **generated inputs:** values of every supported type are built through the program's own constructors.
@@ -144,8 +144,8 @@ run other heavy jobs at the same time. Results: out/qa/spec_check.jsonl.
 
 ## realworld.py
 
-`.venv/bin/python tests/qa/realworld.py [-j 3] [filter ...]` runs the example programs of the Mojo manual
-(`third_party/modular/Mojo/docs/site/code`) through the same pipeline as `fuzz.py`. Programs `mojo run` rejects, or
+`uv run tests/qa/realworld.py [-j 3] [filter ...]` runs the example programs of the Mojo manual
+(`third_party/modular-stdlib/Mojo/docs/site/code`) through the same pipeline as `fuzz.py`. Programs `mojo run` rejects, or
 whose output varies between runs, are `excluded`. `parse` means our front end cannot parse the file. Results:
 out/qa/realworld.jsonl.
 
@@ -154,8 +154,8 @@ Results: out/qa/realworld_stdlib-tests.jsonl.
 
 ## conformance.py
 
-`.venv/bin/python tests/qa/conformance.py [-n 20] [-j 4] [--seed 0] [family ...]` checks the precise stdlib models
-(Phase D) against Mojo. Per API family it generates random-input programs that call the modeled APIs and print
+`uv run tests/qa/conformance.py [-n 20] [-j 4] [--seed 0] [family ...]` checks the precise stdlib models
+against Mojo. Per API family it generates random-input programs that call the modeled APIs and print
 every result. Inputs include the bounds of the integer types, short Lists and small strings. It runs them through
 `fuzz.check_source`. Every outcome must be `match`, or `not-comparable` where an API's run stops at an unreproduced
 message (a failing `std.testing` assertion's text). A `DIVERGE` is a model bug. The families are:
@@ -178,7 +178,7 @@ and `map.md`, which has per-function coverage and the functions no corpus, or on
 ## Running one program without verification
 
 ```
-.venv/bin/python -m mojo2verus.cli check --diff --no-verify [--wrapping] prog.mojo
+uv run mojo2verus check --diff --no-verify [--wrapping] prog.mojo
 ```
 This translates and compiles the program, runs it, and compares the output with `mojo run`, skipping
 verification. Outside `@wrapping` an overflow or an out-of-range index is unchecked here: verification is what

@@ -28,9 +28,9 @@ One Mojo file per ported case: `tests/verus_port/<verus file stem>/<test name>.m
 
 Optional: `# check-flags: --wrapping`.
 
-Run: `source env.sh && .venv/bin/python tests/run_verus_port.py -j 2 <filter>`
+Run: `source env.sh && uv run tests/run_verus_port.py -j 2 <filter>`
 (results also in `out/verus_port_results.json`). Single file with full output:
-`.venv/bin/python -m mojo2verus check <file> --out /tmp/x --verus-arg=--verify-root`.
+`uv run mojo2verus check <file> --out /tmp/x --verus-arg=--verify-root`.
 
 ## What "faithful" means
 
@@ -86,43 +86,9 @@ Each port batch writes `tests/verus_port/<stem>/MANIFEST.md`: one line per Verus
 
 ## Results
 
-Coverage of Verus's suite (`rust_verify_test/tests`, 4711 `#[test]` cases in 146 files, plus `examples/`):
-
-- Files with Mojo-expressible content were triaged case by case, each with a `MANIFEST.md`. Every case
-  is listed, as either ported or not portable with a reason.
-- The remaining files test Verus/Rust machinery with no Mojo counterpart, so they were not ported:
-  - state machines, modes and tracked/ghost types
-  - lifetimes, `&mut` prophecy and reborrows
-  - attribute syntax, external specifications and broadcast groups
-  - atomics, invariants, `dyn` traits and modules
-
-**Final run (after round 3 of fixes):** 1103 ported cases (Verus unit tests plus examples). Of these:
-- **878** reach Verus's verdict
-- **96** are known differences, 23 of them `integer_ring` (not comparable)
-- **129** are other mismatches (translator gaps)
-
-That is an **81.3%** match rate over the comparable ports (878 of 1080).
-
-**After Phase 5a–5c** (Strings and String keys, Spans, linear ghost tokens and `m2v` cells; 66 new acceptance
-ports): 1169 ported cases, **969** reach Verus's verdict, **106** known differences (23 not comparable), **94**
-other mismatches: **84.6%** over the comparable ports (969 of 1146). No port that matched before regressed.
-
-**After Phase 5d–5e** (m2v PPtr/TrackedMap pointer structures, PAtomic atomics and AtomicInvariant; 56 more
-acceptance ports, all matching): 1225 ported cases, **1025** reach Verus's verdict, **106** known differences (23
-not comparable), **94** other mismatches: **85.3%** over the comparable ports (1025 of 1202). No port that matched
-before regressed.
-
-**After stdlib/syntax Phase B, batch 1** (no new ports): **1027** reach Verus's verdict, **106** known
-differences, **92** other mismatches: **85.4%** over the comparable ports (1027 of 1202). Two ports newly match;
-none regressed.
-
-**After Phase B batch 2 and Phase C steps 1-2:** **1028** reach Verus's verdict, **106** known differences, **91**
-other mismatches: **85.5%** over the comparable ports (1028 of 1202). One more port matches; none regressed.
-
-Run `python3 tests/run_verus_port.py -j 3`. It reports three groups:
+Run `uv run tests/run_verus_port.py -j 3`. It reports three groups:
 1. **Matches**: mojo2verus reaches Verus's verdict.
-2. **Known differences** (`tests/verus_port/KNOWN_DIFFERENCES.md`): reviewed, deliberate. None is a soundness
-   problem; every case that verifies where Verus fails was analysed. The categories:
+2. **Known differences** (`tests/verus_port/KNOWN_DIFFERENCES.md`): grouped by filename. Review any changed verdict, even for a listed file. Categories include
    - `integer_ring` needs the Singular solver, which is not installed (not comparable).
    - Loop isolation is off.
    - Monomorphization: generic code is checked per instantiation.
@@ -131,13 +97,12 @@ Run `python3 tests/run_verus_port.py -j 3`. It reports three groups:
    - Signed shift amounts are allowed.
    - Mojo-specific semantics: `x // 0 == 0`, wrapping `Int(u)`, IEEE float `==`, 64-bit `UInt`.
    - Error counts differ.
-3. **Other mismatches**: translator gaps, listed per case in the manifests. Each is a rejection or a
-   failed proof, never a wrong "verified".
+3. **Other mismatches**: inspect the actual verdict and diagnostics in `out/verus_port_results.json`.
 
 A program whose generic code is never instantiated is reported as `NOT VERIFIED` for that code. The port runner
 does not count such a vacuous "ok" as a match.
 
-### Soundness issues found by the port (all fixed)
+### Soundness issues found by the port
 - Trait specs inherited by an impl were bound by parameter *name*, so an impl that swapped parameter names
   silently changed the spec's meaning. They are now bound by position (`fail/trait_param_renamed`).
 - A `ref` argument of a pending coroutine is held by reference even when it is an `Int`. Assigning to it

@@ -1,4 +1,4 @@
-"""Verified Span helpers (Phase 5b). A Mojo `Span` is a window `(base, off, len)` over a slice of its base List
+"""Verified Span helpers. A Mojo `Span` is a window `(base, off, len)` over a slice of its base List
 or Array: element reads and writes, `copy_from`, `reverse` and `fill` act on the base inside the window and
 leave the rest unchanged. Every function here is verified (no `external_body`)."""
 

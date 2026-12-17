@@ -1,8 +1,8 @@
-"""Phase 5a String methods for the prelude (verified Verus; exact Mojo 1.2 semantics, docs/semantics-facts.md)."""
+"""String methods for the prelude (verified Verus; exact Mojo 1.2 semantics, docs/semantics-facts.md)."""
 
 STRINGS2 = r"""
 
-// ---------------------------------------------------------------- Phase 5a: more String methods
+// ---------------------------------------------------------------- more String methods
 // Exact Mojo 1.2 semantics (docs/semantics-facts.md). Whitespace for strip()/split() is the ASCII set
 // \t \n \v \f \r, space and \x1c-\x1e (observed: NBSP, NEL and \x1f are not whitespace).
 
@@ -557,7 +557,7 @@ pub fn mstr_is_case(s: &MString, up: bool) -> (r: bool)
 
 STRING_COLLECTIONS = r"""
 
-// ---------------------------------------------------------------- Phase 5a: String-keyed Dict / Set
+// ---------------------------------------------------------------- String-keyed Dict / Set
 // An association list in insertion order (Mojo iterates in insertion order); keys compare by bytes.
 // Lookup is linear: only meaning is modeled, not speed.
 
@@ -1013,7 +1013,7 @@ impl MSet_MString {
 
 STRINGS_D = r"""
 
-// ---------------------------------------------------------------- Phase D: atol, prefix/suffix removal, repetition,
+// ---------------------------------------------------------------- atol, prefix/suffix removal, repetition,
 // justification, is_ascii_digit. Exact Mojo 1.2 semantics (std/collections/string/string.mojo, string_span.mojo).
 
 pub open spec fn is_dig(b: u8) -> bool { 48 <= b && b <= 57 }

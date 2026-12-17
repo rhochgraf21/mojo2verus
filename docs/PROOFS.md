@@ -16,7 +16,7 @@ mojo2verus translate file.mojo      # Print the generated Verus (Rust) code
 
 ## starting from zero annotations
 
-You do not need to write specs to get value from `mojo2verus`. On plain Mojo code, the verifier automatically checks for integer overflow, division by zero, out-of-bounds indexing, and infinite loops.
+You do not need to write specs to get proofs from `mojo2verus`. On plain Mojo code, the verifier automatically checks for integer overflow, division by zero, out-of-bounds indexing, and infinite loops.
 
 Consider the classic scenario of finding the midpoint between two array indices:
 
@@ -26,7 +26,7 @@ def midpoint(lo: Int, hi: Int) -> Int:
 
 ```
 
-Run `mojo2verus check` and this fails immediately. If `lo` and `hi` are large, `lo + hi` overflows `Int`. This is useful to know since it lets use rewrite the math to avoid the overflow. 
+Run `mojo2verus check` and this fails immediately. Why? If `lo` and `hi` are large, `lo + hi` overflows `Int`. This is useful to know since it lets us rewrite the math to avoid the overflow. 
 
 The natural progression would be to write:
 
@@ -36,14 +36,14 @@ def midpoint(lo: Int, hi: Int) -> Int:
 
 ```
 
-But this will error as well! Why? There's two hidden assumptions we might make about this code. First, we'd expect lo to be less than hi. Secondly, we might anticipate both lo and hi to be nonnegative.
+But this will error as well! Why? There's two hidden assumptions we might make about this code. First, we'd expect lo to be less than hi. Secondly, we might anticipate both lo and hi to be nonnegative. But you could imagine inputs where lo is Int.MIN and hi is Int.MAX, so `hi - lo` overflows.
 
 There's also one more problem. Even if the prover had made those assumptions, our implementation still wouldn't have been proven *correct*, only free of the bugs mentioned in the previous sections. Ideally, we'd like to check other properties, like that the midpoint is between lo and hi.
 
-Fortunately, `mojo2verus` provides two utilities for proving these:
+Fortunately, `mojo2verus` provides two utilities for proving this:
 
-* `@requires(...)` states what callers must guarantee before calling the function.
-* `@ensures(...)` states what the function guarantees when it returns, with `result` naming the return value.
+* `@requires(...)`, states what callers must guarantee before calling the function.
+* `@ensures(...)`, states what the function guarantees when it returns, with `result` naming the return value.
 
 In this case, we use a requires statement to state that we'll assume every caller of this function follows that all lo and hi values are nonnegative and lo <= hi. We use an ensures statement to have the prover confirm all results are between lo and hi. 
 
@@ -212,6 +212,7 @@ Right away, we run into two new questions:
 
 So the natural progression is to write two invariants: everything before `i` has already been updated, and everything from `i` onward still matches `orig`:
 
+<!-- excerpt -->
 ```mojo
 invariant(forall(Int, lambda j: implies(0 <= j and j < i, samples[j] == orig[j] + delta)))
 invariant(forall(Int, lambda j: implies(i <= j and j < len(samples), samples[j] == orig[j])))
@@ -330,6 +331,7 @@ In `lemma_pow2_pos`, if `n == 0` the solver unfolds one step and sees `pow2(0) =
 
 If you ever need to lift a lemma about a single value `x` into a `forall`, pass it to `prove`:
 
+<!-- excerpt -->
 ```mojo
 prove(forall(Int, lambda n: implies(n >= 0, pow2(n) >= 1)), by=lemma_pow2_pos(n))
 
@@ -398,9 +400,7 @@ And at runtime? `BalanceTicket` vanishes completely. Zero bytes allocated, zero 
 
 ## Pointers and permissions
 
-Raw pointers are notoriously hard to verify. Why? Because a pointer is just an address. Anyone can copy that address, write through one copy, and silently invalidate what another function thought was stored there.
-
-Fortunately, we just saw the exact tool we need to fix this: linear ghost tokens.
+Raw pointers are notoriously hard to verify. Fortunately, we just saw the exact tool we need to fix this: linear ghost tokens.
 
 `m2v` splits a pointer (`PPtr`) or mutable cell (`PCell`) into two separate pieces:
 
@@ -443,6 +443,7 @@ Passing around one or two permissions as arguments works great for `swap_ptrs`, 
 
 Instead, store the permissions inside a `TrackedMap[K, V]` on a `@ghost` struct. You update regular ghost fields with `state.f = ghost(e)`, insert/remove linear tokens with the map's `tracked_*` methods, and tie the ghost state to your live pointers in `@wf`:
 
+<!-- excerpt -->
 ```mojo
 @ghost
 struct ArenaState(Movable):

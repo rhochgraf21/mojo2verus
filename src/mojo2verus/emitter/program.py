@@ -128,7 +128,7 @@ class ProgramMixin:
         self.tenv = info.tenv
         self.cur_struct = info.name
         if "m2v_opaque" in d.decorators:
-            # an opaque stdlib type (Phase C): Verus sees no fields, and only its opaque methods make values
+            # an opaque stdlib type: Verus sees no fields, and only its opaque methods make values
             self.line("#[verifier::external_body]", d.span)
             self.line(f"pub struct {rname(info.name)} {{ m2v_opaque: () }}", d.span)
             self.line("")
@@ -608,7 +608,7 @@ class ProgramMixin:
     # ------------------------------------------------------------- __init__
 
     def init_body(self, sig: FnSig, ctx: Ctx) -> None:
-        """Field-by-field `out self` initialization (P26).
+        """Field-by-field `out self` initialization.
 
         Field assignments before every field is set become locals; once all are set the value is built and
         later statements work on it.

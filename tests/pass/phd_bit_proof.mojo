@@ -1,4 +1,4 @@
-# Phase D: std.bit results are exact and bounded: proofs can use 0 <= pop_count(x) <= 64 and, for x > 0,
+# std.bit results are exact and bounded: proofs can use 0 <= pop_count(x) <= 64 and, for x > 0,
 # bit_width(x) >= 1 (so prev_power_of_two's shift is in range).
 from std.bit import pop_count, bit_width, prev_power_of_two
 

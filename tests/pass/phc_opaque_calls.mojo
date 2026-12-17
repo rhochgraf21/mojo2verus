@@ -1,4 +1,4 @@
-# Phase C: unmodeled stdlib functions the program calls are opaque. Their signatures come from the stdlib source
+# unmodeled stdlib functions the program calls are opaque. Their signatures come from the stdlib source
 # (`gcd` has three overloads; Mojo picks the one without a variadic parameter); proofs learn only the result types.
 # Prelude functions the translator does not model (`round`) are opaque the same way, without an import.
 # The translation has no executable model of them, so the differential run is compared up to the first call.

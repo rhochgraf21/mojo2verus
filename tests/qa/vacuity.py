@@ -182,7 +182,7 @@ def main() -> int:
     nprobes = sum(r.get("probes", 0) for r in results[1:])
     nvac = sum(len(r.get("vacuous", [])) for r in results[1:])
     print(f"{len(results) - 1} programs, {nprobes} probes, {nvac} vacuous: {counts}")
-    return 0
+    return int(not nprobes or any(r["status"] != "ok" for r in results))
 
 
 if __name__ == "__main__":

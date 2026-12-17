@@ -1401,7 +1401,7 @@ class CallsMixin:
 
     def generic_method_call(self, info: StructInfo, name: str, recv: Optional[A.Expr], e: A.Call,
                             ctx: Ctx) -> tuple[str, RType]:
-        """A method with its own compile-time parameters: instantiated per binding, like generic functions (§7)."""
+        """A method with its own compile-time parameters: instantiated per binding, like generic functions."""
         errors = []
         for d in info.generic_methods[name]:
             saved = (self.tenv, self.cur_struct)
@@ -1585,7 +1585,7 @@ class CallsMixin:
         sig = self.pick(cands, [recv] + args, kwargs, ctx, sp)
         return self.user_call(sig, [recv] + args, kwargs, ctx, sp)
 
-    # ---- argument binding and overload resolution (P13)
+    # ---- argument binding and overload resolution
 
     def bind_args(self, sig: FnSig, args: list[A.Expr], kwargs: list[tuple[str, A.Expr]], sp: Span) -> list[A.Expr]:
         # arguments for function-bound parameters are consumed by monomorphization
@@ -1945,7 +1945,7 @@ class CallsMixin:
             twin = self.twin_of(sig)
             if twin is None:
                 raise err(sp, f"calling executable function `{sig.name}` from a spec: it is not a pure single-expression "
-                              "function, so mark a separate @spec function (P30)")
+                              "function, so mark a separate @spec function")
             sig = twin
         bound = self.bind_args(sig, args, kwargs, sp)
         if any(p.kind == "region" for p in sig.params) and not ctx.in_spec:
@@ -2437,7 +2437,7 @@ class CallsMixin:
         return f"{rname(info.name)} {{ {', '.join(parts)} }}", RType("struct", info.name)
 
     def cast(self, name: str, e: A.Call, ctx: Ctx) -> tuple[str, RType]:
-        """`UInt8(x)` and friends: Mojo wraps modulo 2^bits (P20)."""
+        """`UInt8(x)` and friends: Mojo wraps modulo 2^bits."""
         dst = int_type(name)
         if not e.args and not e.kwargs:
             return self.int_lit(0, dst, ctx, e.span)  # `UInt32()` is zero
@@ -2551,7 +2551,7 @@ class CallsMixin:
             if t.kind == "seq":
                 return f"({code}.len() as int)", SPECINT
             if t.kind == "list":
-                # A Mojo List's length is an Int (P5; trusted modeling fact in the prelude).
+                # A Mojo List's length is an Int (trusted modeling fact in the prelude).
                 return f"mojo_vec_len(&{code})", INT
             if t.kind in ("array", "simd"):
                 return f"{t.name}i64", INT
@@ -2569,7 +2569,7 @@ class CallsMixin:
             return f"mojo_vec_{name}_bool(&{code})", BOOL
         if name in ("min", "max"):
             if len(e.args) != 2:
-                raise err(e.span, f"{name}() with {len(e.args)} arguments (phase 3)")
+                raise err(e.span, f"{name}() with {len(e.args)} arguments")
             nw = want if want is None or want.is_integral else None  # `o: Optional[Int] = min(a, b)` wraps after
             a, ta = self.expr(e.args[0], ctx, nw)
             b, tb = self.expr(e.args[1], ctx, ta)

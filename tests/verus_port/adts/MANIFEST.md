@@ -16,7 +16,7 @@ Ports of `verus/source/rust_verify_test/tests/adts.rs`. 112 cases: 61 ported, 51
 | test_struct_int | ported | Rust `int` fields/params of the exec structs -> `Int` (Mojo structs cannot hold spec `int`s); the `mod M` with a private `Car` is omitted (Mojo has no inline modules). | yes (fail 1) |
 | test_update1 | ported | Mojo has no struct update syntax: `S2 { v: 23, .. s2 }` -> `S2(u=s2.u, v=23)`, with the base evaluated once. | yes (ok) |
 | test_update2 | ported | Mojo has no struct update syntax: `S2 { v: 23, .. s2 }` -> `S2(u=s2.u, v=23)`, with the base evaluated once. | yes (ok) |
-| test_update2_fails | ported | Mojo has no struct update syntax: `S2 { v: 23, .. s2 }` -> `S2(u=s2.u, v=23)`, with the base evaluated once. `g` has no ensures, but mojo2verus gives pure functions a spec twin; see MANIFEST.; GAP (design: spec twins P30): `g()` has no ensures in Verus, but mojo2verus gives pure functions an automatic spec twin, so `s3.u == 100` is provable (ok instead of fail 1) | no (expect fail 1, got ok) |
+| test_update2_fails | ported | Mojo has no struct update syntax: `S2 { v: 23, .. s2 }` -> `S2(u=s2.u, v=23)`, with the base evaluated once. `g` has no ensures, but mojo2verus gives pure functions a spec twin; see MANIFEST.; GAP (design: spec twins): `g()` has no ensures in Verus, but mojo2verus gives pure functions an automatic spec twin, so `s3.u == 100` is provable (ok instead of fail 1) | no (expect fail 1, got ok) |
 | test_spec_adt_ctor | not portable | `#[verifier::spec]` struct (Rust type error) | n/a |
 | test_enum_adt_mod | not portable | inline modules; `enum E { A { a: u64 }, B(u64) }` inside `mod` | n/a |
 | test_mut_complex_arg | ported |  | yes (ok) |

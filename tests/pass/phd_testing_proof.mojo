@@ -1,4 +1,4 @@
-# Phase D: a passing assertion is a fact proofs may use (after `assert_equal(k, 3)` the code continues only if
+# a passing assertion is a fact proofs may use (after `assert_equal(k, 3)` the code continues only if
 # k == 3), because the assertion raises exactly when the check fails.
 from std.testing import assert_equal, assert_true
 

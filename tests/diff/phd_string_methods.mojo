@@ -1,4 +1,4 @@
-# Phase D: atol / Int(String) (exact accept/reject and value; Mojo's error message), removeprefix/removesuffix,
+# atol / Int(String) (exact accept/reject and value; Mojo's error message), removeprefix/removesuffix,
 # `*`, ascii_ljust/rjust/center, is_ascii_digit.
 
 

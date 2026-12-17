@@ -20,10 +20,10 @@ state_machine!/tokenized_state_machine! macros), `resource/` (5, resource algebr
 | assert_by_compute.rs | not portable | assert ... by(compute) / compute_only has no Mojo DSL counterpart |  | — |
 | assertions.rs | ported | expect-failures | examples/assertions.mojo | yes (expect fail, got fail 3) |
 | assorted_demo.rs | ported | gcd_external inlined into the @trusted gcd body | examples/assorted_demo.mojo | NO (expect ok, got verus failure) — G1 (u64-typed @spec params called with `as int` args: rustc E0308) |
-| atomic_increment.rs | partial | Phase 5e: increment_bad + call_increment_bad ported with `m2v.PAtomicU64`/`PermissionU64` (`wrapping_add(1)` -> `@wrapping` `+ 1`, spec `UInt64(e)`); increment_good, call_increment_good_sync, call_increment_good_inv omitted (atomic update specs `atomically`/`try_open_atomic_update!`/`atomically loop`, open-invariant credits) | examples/atomic_increment.mojo | yes (expect ok, got ok) |
+| atomic_increment.rs | partial | increment_bad + call_increment_bad ported with `m2v.PAtomicU64`/`PermissionU64` (`wrapping_add(1)` -> `@wrapping` `+ 1`, spec `UInt64(e)`); increment_good, call_increment_good_sync, call_increment_good_inv omitted (atomic update specs `atomically`/`try_open_atomic_update!`/`atomically loop`, open-invariant credits) | examples/atomic_increment.mojo | yes (expect ok, got ok) |
 | atomics.rs | not portable | `vstd::atomic_ghost` (`struct_with_invariants!`, `AtomicBool<_, Option<T>, _>`, `atomic_with_ghost!`); m2v models `vstd::atomic` PAtomic + AtomicInvariant only (the main body is commented out) |  | — |
 | basic_failure.rs | ported | expect-failures | examples/basic_failure.mojo | yes (expect fail 3, got fail 3) |
-| basic_lock1.rs | not portable | Phase 5e checked: the invariant key is a pair `(AtomicCellId, CellId)` (m2v keys are AtomicCellId or integers) and the token is a tuple `(PermissionBool, Option<PointsTo<T>>)` destructured and refilled with `tracked_swap` inside the opening (no Mojo token tuple / Option-of-token); generic `T` in PCell |  | — |
+| basic_lock1.rs | not portable | the invariant key is a pair `(AtomicCellId, CellId)` (m2v keys are AtomicCellId or integers) and the token is a tuple `(PermissionBool, Option<PointsTo<T>>)` destructured and refilled with `tracked_swap` inside the opening (no Mojo token tuple / Option-of-token); generic `T` in PCell |  | — |
 | basic_lock2.rs | not portable | `vstd::atomic_ghost` (`struct_with_invariants!`, `atomic_with_ghost!`, `tracked_swap` of an `Option<PointsTo<T>>`) |  | — |
 | bitmap.rs | not portable | Seq<bool> views via Seq::new, get_bit64!/set_bit64! macros, =~= |  | — |
 | bitvector_basic.rs | ported | bit_vector proof fns become lemmas proving their ensures by bit_vector | examples/bitvector_basic.mojo | NO (expect ok, got translate failure) — G2 (`|` in spec: "unsupported: expression or_expr") |
@@ -49,7 +49,7 @@ state_machine!/tokenized_state_machine! macros), `resource/` (5, resource algebr
 | imo_1988_6.rs | ported | proof fns returning values; lexicographic decreases | examples/imo_1988_6.mojo | NO (expect ok, got verus failure) — G11 (value-returning @proof fn with if/elif returns emits exec `unreached()`) |
 | impl_basic.rs | ported |  | examples/impl_basic.mojo | NO (expect ok, got translate failure) — G12 (static method call on generic struct `TemplateCar[UInt64].template_new(5)`: "unknown name") |
 | integers.rs | ported |  | examples/integers.mojo | NO (expect ok, got translate failure) — G13 (@proof fn returning nat literal: "returning int from a function declared to return nat") |
-| invariants.rs | not portable | Phase 5e checked: needs namespaces 0 and 1 (`AtomicInvariant::new(k, v, ns)`; m2v always uses 0, so the nested opening of i and j fails), `AtomicInvariant::into_inner`, and `u32` tokens updated in proof blocks (`if inner == 1u32 { inner = 3u32; }`: a ghost condition in exec code) |  | — |
+| invariants.rs | not portable | needs namespaces 0 and 1 (`AtomicInvariant::new(k, v, ns)`; m2v always uses 0, so the nested opening of i and j fails), `AtomicInvariant::into_inner`, and `u32` tokens updated in proof blocks (`if inner == 1u32 { inner = 3u32; }`: a ghost condition in exec code) |  | — |
 | logatom_lib.rs | not portable | logical atomicity |  | — |
 | mergesort.rs | not portable | Multiset, Seq subranges, broadcast lemmas, Vec::split_off |  | — |
 | modules.rs | not portable | modules with closed spec functions |  | — |
@@ -126,7 +126,7 @@ state_machine!/tokenized_state_machine! macros), `resource/` (5, resource algebr
 | std_test/rc_test.rs | not portable | Rc |  | — |
 | std_test/result.rs | not portable | Result |  | — |
 | std_test/template.rs | ported |  | examples/std_test__template.mojo | yes (expect ok, got ok) |
-| std_test/vec_test.rs | ported |  | examples/std_test__vec_test.mojo | NO (expect ok, got translate failure) — G17 ("List.extend (phase 3)") |
+| std_test/vec_test.rs | ported |  | examples/std_test__vec_test.mojo | NO (expect ok, got translate failure) — G17 ("List.extend") |
 | std_test/vecdeque_test.rs | not portable | VecDeque with seq! view assertions (Mojo's Deque is not modeled by mojo2verus and has no Seq view) |  | — |
 | iterators/from_iter.rs | not portable | FromIterator/IntoIterator trait specs |  | — |
 | iterators/map_and_filter.rs | not portable | prophecy-based iterator adaptors |  | — |
@@ -153,7 +153,7 @@ Bug = the translator produces wrong Rust or wrong verdict for supported construc
 - G14 (bug) bitwise `&`/`^` on exec values inside `prove(..., by=bit_vector)` in an exec fn rejected with "`&` in a spec (use prove(..., by=bit_vector) on exec values)" — the message names the form actually used (nevd/rfmig/rw2022 scripts, syntax).
 - G15 (missing) `String.codepoints()` (char iteration) not modeled; `for c in s.codepoints()` additionally "iterating over an expression" (std_test/chars_iterator).
 - G16 (bug) `Optional[Int32].or_else(3)` in a Mojo `assert`/spec: if/else branches int vs i32 → E0308 (std_test/option_test).
-- G17 (missing) `List.extend` ("phase 3") (std_test/vec_test).
+- G17 (missing) `List.extend` (std_test/vec_test).
 - G18 (bug) quantifier over `nat` with the bound variable passed to a nat-param spec fn is emitted as `((x as int)) as nat`, which blocks Verus trigger inference ("Could not automatically infer triggers") (summer_school/chapter-2-1).
 - G19 (missing) `List[T]()` constructor in exec code: "`List` has no compile-time parameters" (ports use `var v: List[T] = []` instead).
 - G20 (missing) `^` (xor) on Bool in specs (test_expand_errors).

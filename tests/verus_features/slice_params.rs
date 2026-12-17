@@ -1,4 +1,4 @@
-// Phase 5b: &[T] / &mut [T] slice parameters with offsets accept both Vec and array bases.
+// &[T] / &mut [T] slice parameters with offsets accept both Vec and array bases.
 use vstd::prelude::*;
 verus! {
 fn win_set(b: &mut [u8], off: usize, len: usize, i: usize, v: u8)

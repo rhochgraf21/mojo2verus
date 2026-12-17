@@ -68,7 +68,7 @@ class ValuesMixin:
                 tmp = ctx.fresh("o")
                 return f"(match &{recv} {{ Some({tmp}) => {tmp}.m2v_copy(), None => {d} }})", inner
             if not inner.trivial:
-                raise err(e.span, "Optional.or_else() of a non-trivial payload (phase 3)")
+                raise err(e.span, "Optional.or_else() of a non-trivial payload")
             d, dt = self.expr(e.args[0], ctx, want=inner)
             if dt != inner:
                 raise err(e.span, f"or_else({dt}) on {ot}")
@@ -78,7 +78,7 @@ class ValuesMixin:
 
     # ------------------------------------------------------------- Variant
 
-    # ------------------------------------------------------------- vectorize (Phase 4b)
+    # ------------------------------------------------------------- vectorize
 
     def instantiate_body(self, tmpl: A.FuncDef, width: int, ctx: Ctx, sp: Span) -> FnRef:
         """One width instance of a `def body[width: Int](i: Int) {caps}` nested function."""
@@ -157,9 +157,9 @@ class ValuesMixin:
         self.indent -= 1
         self.line("}")
 
-    # ------------------------------------------------------------- SIMD (Phase 4b)
+    # ------------------------------------------------------------- SIMD
 
-    # ------------------------------------------------------------- floats (Phase 4c: opaque values)
+    # ------------------------------------------------------------- floats (opaque values)
 
     def float_lit(self, e: A.FloatLit, want: Optional[RType], ctx: Ctx) -> tuple[str, RType]:
         if ctx.in_spec:
@@ -427,7 +427,7 @@ class ValuesMixin:
             return recv, vt
         raise err(sp, f"SIMD.{a} is not modeled")
 
-    # ------------------------------------------------------------- String (UTF-8 bytes, P17)
+    # ------------------------------------------------------------- String (UTF-8 bytes)
 
     def str_lit(self, value: str, ctx: Ctx) -> tuple[str, RType]:
         data = value.encode("utf-8")
@@ -564,7 +564,7 @@ class ValuesMixin:
             return (f"mojo_find({recv}, {t}, {start})", SPECINT) if spec else (f"mstr_find(&{recv}, &{t}, {start})", INT)
         if a == "copy" and not e.args:
             return (recv, SSTR) if spec else (f"{recv}.m2v_copy()", STRING)
-        # ---- Phase 5a: exact Mojo semantics (strings_rs.py; whitespace is Mojo's ASCII set)
+        # ---- exact Mojo semantics (strings_rs.py; whitespace is Mojo's ASCII set)
         if not spec:
             self.literal_string_hint(f, e, ctx)
         if a in ("strip", "lstrip", "rstrip") and not e.args:
@@ -1054,7 +1054,7 @@ class ValuesMixin:
             return code
         if not t.is_int:
             raise err(e.span, f"index must be an integer, got {t}")
-        # Mojo aborts on negative or too-large indices; Verus must prove 0 <= i < len (P4/P5). Any integer
+        # Mojo aborts on negative or too-large indices; Verus must prove 0 <= i < len. Any integer
         # type indexes (Mojo accepts e.g. `xs[UInt(i)]`); the value is converted to usize only when in range.
         tmp = ctx.fresh("i")
         info = t.int_info
@@ -1386,7 +1386,7 @@ class ValuesMixin:
             return f"{place}.pop().unwrap()", et
         if f.attr == "copy" and not e.args:
             if not self.is_copy_type(et):
-                raise err(e.span, "copying a list of non-trivial elements (phase 3)")
+                raise err(e.span, "copying a list of non-trivial elements")
             recv, _ = self.expr(f.value, ctx)
             return f"mojo_vec_copy(&{recv})", lt
         if f.attr == "clear" and not e.args and not e.kwargs:

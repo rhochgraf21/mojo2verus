@@ -1,4 +1,4 @@
-"""Generate `mojo_prelude.rs`: Verus models of Mojo stdlib operations (plan §12).
+"""Generate `mojo_prelude.rs`: Verus models of Mojo stdlib operations.
 
 Integer operations encode the semantics recorded in docs/semantics-facts.md. In strict mode every
 operation requires the operands to avoid the cases where Mojo's behavior is surprising (division by zero
@@ -622,7 +622,7 @@ pub fn mojo_vec_fill<T: Copy>(n: i64, v: T) -> (r: Vec<T>)
     r
 }
 
-/// `any(xs)` of a `List[Bool]`: some element is True (Phase D).
+/// `any(xs)` of a `List[Bool]`: some element is True.
 pub fn mojo_vec_any_bool(v: &Vec<bool>) -> (r: bool)
     ensures r == (exists|i: int| 0 <= i < v@.len() && v@[i]),
 {
@@ -639,7 +639,7 @@ pub fn mojo_vec_any_bool(v: &Vec<bool>) -> (r: bool)
     false
 }
 
-/// `all(xs)` of a `List[Bool]`: every element is True (Phase D).
+/// `all(xs)` of a `List[Bool]`: every element is True.
 pub fn mojo_vec_all_bool(v: &Vec<bool>) -> (r: bool)
     ensures r == (forall|i: int| 0 <= i < v@.len() ==> v@[i]),
 {
@@ -656,7 +656,7 @@ pub fn mojo_vec_all_bool(v: &Vec<bool>) -> (r: bool)
     true
 }
 
-/// `len(xs)`: a Mojo `List` length is an `Int`, so it fits in i64 (TRUSTED modeling fact, plan §15: `len <= Int.MAX`).
+/// `len(xs)`: a Mojo `List` length is an `Int`, so it fits in i64 (TRUSTED modeling fact: `len <= Int.MAX`).
 #[verifier::external_body]
 pub fn mojo_vec_len<T>(v: &Vec<T>) -> (r: i64)
     ensures r as int == v@.len(),
@@ -673,7 +673,7 @@ pub proof fn lemma_list_len_fits<T>(v: Vec<T>)
 {
 }
 
-// ---------------------------------------------------------------- String (UTF-8 bytes; plan P17)
+// ---------------------------------------------------------------- String (UTF-8 bytes)
 
 /// Mojo `String`: its UTF-8 bytes. Verus sees the byte sequence (`s@`).
 pub struct MString {
@@ -1181,7 +1181,7 @@ pub proof fn lemma_subrange_push<A>(s: Seq<A>, j: int)
     };
 }
 
-// ---------------------------------------------------------------- pointers (Phase 4c)
+// ---------------------------------------------------------------- pointers
 
 /// The memory of one `alloc(Layout[T](count=n))`: `None` slots are uninitialized. Pointers into it are
 /// offsets; the translator tracks which region each pointer belongs to (provenance), and passes regions to
@@ -1476,7 +1476,7 @@ pub fn mojo_abort(msg: &str) {
     std::process::exit(1);
 }
 
-// An opaque stdlib function (Phase C) has no executable model: the translation stops where it is called, with a
+// An opaque stdlib function has no executable model: the translation stops where it is called, with a
 // marker the differential runners recognize ("not comparable"). Verification never relies on it: the function
 // has no specification.
 #[verifier::external_body]
@@ -1495,7 +1495,7 @@ pub fn m2v_opaque_default<T>() -> T {
 
 // ---------------------------------------------------------------- IO (outside the model, TRUSTED)
 // These reproduce Mojo's `print` formatting so translated programs can be run against `mojo run`
-// (differential testing, plan T4). They have no specification.
+// (differential testing). They have no specification.
 
 #[verifier::external_body]
 pub fn mojo_print_space() {
@@ -1752,7 +1752,7 @@ pub fn mojo_{name}_{t}(a: {t}, s: {t}) -> (r: {t})
 
 
 BIT_CORE = r"""
-// ---------------------------------------------------------------- Phase D: std.bit primitives on the n-bit pattern
+// ---------------------------------------------------------------- std.bit primitives on the n-bit pattern
 pub open spec fn p2(k: nat) -> int decreases k { if k == 0 { 1 } else { 2 * p2((k - 1) as nat) } }
 
 /// Leading zeros of the `n`-bit pattern `u` (`n` for 0).

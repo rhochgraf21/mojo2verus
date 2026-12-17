@@ -3,7 +3,7 @@
     .venv/bin/python tests/qa/realworld.py [-j 4] [--corpus manual|stdlib-tests] [--check] [--update-expect] [filter ...]
 
 Corpora (Apache 2.0):
-- `manual` (default): every program with a `main` under third_party/modular/Mojo/docs/site/code, except the
+- `manual` (default): every program with a `main` under third_party/modular-stdlib/Mojo/docs/site/code, except the
   Python, C FFI, GPU and notebook sections. A program is in the corpus when `mojo run` accepts it and prints the
   same output twice (deterministic). The rest are listed as excluded, with the reason.
 - `stdlib-tests`: the standard library's own tests (third_party/modular-stdlib/Mojo/stdlib/test, tag mojo/v1.2.0),
@@ -32,7 +32,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import fuzz  # noqa: E402
 
 ROOT = fuzz.ROOT
-SRC = os.path.join(ROOT, "third_party", "modular", "Mojo", "docs", "site", "code")
+SRC = os.path.join(ROOT, "third_party", "modular-stdlib", "Mojo", "docs", "site", "code")
 OUT = os.path.join(ROOT, "out", "qa", "realworld")
 RESULTS = os.path.join(ROOT, "out", "qa", "realworld.jsonl")
 SKIP = re.compile(r"python|c-ffi|gpu|notebook|interop|max", re.I)

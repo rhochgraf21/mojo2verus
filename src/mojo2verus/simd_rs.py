@@ -1,4 +1,4 @@
-"""Generated SIMD lane helpers (Phase 4b): `SIMD[dt, w]` is a Rust array `[T; w]`.
+"""Generated SIMD lane helpers: `SIMD[dt, w]` is a Rust array `[T; w]`.
 
 Each operation used by a program gets one straight-line, verified helper per element type and width. Its
 specification states every lane explicitly and also in `forall` form, so concrete vectors need no fuel and

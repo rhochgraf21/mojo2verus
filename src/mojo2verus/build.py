@@ -1,7 +1,6 @@
 """Convert the mblack concrete syntax tree into the translator AST (`ast.py`).
 
-Anything outside the supported subset raises `Unsupported` with the Mojo span, following
-the plan's rule: if unsure, reject.
+Anything outside the supported subset raises `Unsupported` with the Mojo span.
 """
 
 from __future__ import annotations
@@ -27,7 +26,7 @@ DTYPE_MEMBERS = {
 }
 
 
-# Spec decorators consumed by spec extraction (§2 of the plan).
+# Spec decorators consumed by spec extraction.
 SPEC_DECORATORS = {
     "requires", "ensures", "ensures_err", "raises_if", "decreases", "recommends", "modifies",
     "spec", "proof", "opaque", "rlimit", "nonlinear", "trusted", "partial", "wrapping", "wf_free_loops",
@@ -300,7 +299,7 @@ class Builder:
                     ret = self.typeref(rn)
                 i += 1
             elif isinstance(c, Leaf) and c.value in ("capturing", "escaping"):
-                raise self.unsupported(c, f"`{c.value}` effect (phase 3)")
+                raise self.unsupported(c, f"`{c.value}` effect")
             else:
                 raise self.unsupported(c, "function signature element")
             i += 1
@@ -515,7 +514,7 @@ class Builder:
                 params.append(p)
                 default_for = p
             elif t in ("tname_star", "star_expr"):
-                raise self.unsupported(it, "variadic parameters (phase 2)")
+                raise self.unsupported(it, "variadic parameters")
             else:
                 raise self.unsupported(it, f"parameter form `{t}`")
         self_conv = None
@@ -595,7 +594,7 @@ class Builder:
             elif dname == "align" and call is not None and len(call.args) == 1 and isinstance(call.args[0], A.IntLit):
                 deco_names.append(f"align={call.args[0].value}")  # `@align(n)`: a minimum alignment (size_of/align_of)
             elif dname == "fieldwise_init" or dname in IGNORED_DECORATORS or dname in ("ghost", "explicit_destroy"):
-                deco_names.append(dname)  # `@ghost` token types (Phase 5c); `@explicit_destroy` makes them linear
+                deco_names.append(dname)  # `@ghost` token types; `@explicit_destroy` makes them linear
             else:
                 raise Unsupported(self.sp(node), f"unsupported struct decorator @{dname}")
         param_comptimes: dict[str, tuple[list[A.MetaParam], A.Expr]] = {}
@@ -1244,7 +1243,7 @@ class Builder:
                 return r  # type: ignore[return-value]
         if type_name(lhs) == "expr" and isinstance(lhs.children[0], Leaf) and lhs.children[0].value == "var":
             if len(lhs.children) != 2 or not isinstance(lhs.children[1], Leaf):
-                raise self.unsupported(lhs, "destructuring `var` declaration (phase 2)")
+                raise self.unsupported(lhs, "destructuring `var` declaration")
             name = lhs.children[1].value
             if len(ch) == 3 and ch[1].value == "=":
                 value = self.expr(ch[2])
@@ -1293,7 +1292,7 @@ class Builder:
                 value = self.expr(ch[2])
                 if isinstance(value, A.Call) and isinstance(value.func, A.Name) and value.func.id == "ghost":
                     if isinstance(target, A.Attribute):
-                        return A.Assign(sp, target, value)  # a ghost field of a token place (Phase 5d)
+                        return A.Assign(sp, target, value)  # a ghost field of a token place
                     if not isinstance(target, A.Name):
                         raise self.unsupported(lhs, "ghost assignment to a non-variable")
                     return A.SpecStmt(sp, "ghost", value.args, target=target.id)
@@ -1442,7 +1441,7 @@ class Builder:
                 if len(parts) == 2:
                     handler_name = parts[1].value
                 elif len(parts) > 2:
-                    raise self.unsupported(c, "typed except clause (phase 2)")
+                    raise self.unsupported(c, "typed except clause")
                 handler = self.suite(ch[i + 2])
                 i += 3
             elif isinstance(c, Leaf) and c.value == "except":
@@ -1940,7 +1939,7 @@ class Builder:
                     else:
                         raise self.unsupported(cc, "lambda parameter")
             else:
-                raise self.unsupported(c, "typed lambda (exec closures are phase 3)")
+                raise self.unsupported(c, "typed lambda")
         return A.Lambda(self.sp(n), params, self.expr(ch[colon + 1]))
 
 

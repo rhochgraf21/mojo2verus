@@ -1,4 +1,4 @@
-// Phase 5c: tracked structs with ghost fields, proof constructors/methods, Tracked<&T>/Tracked<&mut T>/Tracked<T>
+// tracked structs with ghost fields, proof constructors/methods, Tracked<&T>/Tracked<&mut T>/Tracked<T>
 // arguments and results, and vstd::cell::PCell (the deprecated cell Verus's own tests use).
 #![allow(deprecated)]
 use vstd::prelude::*;

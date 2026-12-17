@@ -20,7 +20,7 @@ import tempfile
 from concurrent.futures import ThreadPoolExecutor
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SRC = os.path.join(ROOT, "third_party", "modular", "Mojo", "docs", "site", "code")
+SRC = os.path.join(ROOT, "third_party", "modular-stdlib", "Mojo", "docs", "site", "code")
 OUT = os.path.join(ROOT, "docs", "api_evidence.json")
 RANK = {"precise": 3, "run-only": 2, "opaque": 1}
 

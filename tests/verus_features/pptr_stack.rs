@@ -1,4 +1,4 @@
-// Phase 5d: vstd simple_pptr nodes in a Tracked ghost-state struct (ghost Seq of pointers, tracked Map of
+// vstd simple_pptr nodes in a Tracked ghost-state struct (ghost Seq of pointers, tracked Map of
 // permissions), with ghost keys bound before `borrow_mut()` (Rust borrow rules).
 use vstd::prelude::*;
 use vstd::simple_pptr;

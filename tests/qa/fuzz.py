@@ -133,7 +133,7 @@ def check_source(src: str, path: str, mojo_only: bool = False, strict: bool = Fa
         if tc == -999:
             return {**res, "outcome": "TIMEOUT", "message": "translated program"}
         if tc == OPAQUE_EXIT and OPAQUE_MARK in to:
-            # an opaque stdlib function has no executable model (Phase C): only the output before it is compared
+            # an opaque stdlib function has no executable model: only the output before it is compared
             before = to[:to.index(OPAQUE_MARK)]
             if comparable_output(mo).startswith(comparable_output(before)):
                 return {**res, "outcome": "not-comparable",
@@ -246,7 +246,7 @@ def main() -> int:
                 print(f"{r['outcome']:8} seed {r['seed']}: {r.get('label', '')} {head[-1] if head else ''}"[:220],
                       flush=True)
     summary(results)
-    return 0
+    return int(any(r["outcome"] in {"DIVERGE", "COMPILE", "CRASH", "TIMEOUT"} for r in results))
 
 
 if __name__ == "__main__":

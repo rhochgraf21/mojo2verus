@@ -301,11 +301,11 @@ class ResolveMixin:
         if n in ("Float32", "Float64"):
             if spec_fn:
                 raise err(t.span, "floats in @spec/@proof functions (float values are opaque to proofs)")
-            return RType("float", n)  # IEEE-754, as Rust's; opaque to Verus (Phase 4c)
+            return RType("float", n)  # IEEE-754, as Rust's; opaque to Verus
         if n in ("Float16", "BFloat16"):
             raise err(t.span, f"`{n}` (Float32 and Float64 are modeled)")
         if n in ("String", "StringLiteral", "StringSlice", "StaticString"):
-            # UTF-8 bytes (prelude MString); a StringSlice / StaticString is modeled by a copy of its bytes (P17)
+            # UTF-8 bytes (prelude MString); a StringSlice / StaticString is modeled by a copy of its bytes
             return SSTR if spec_fn else STRING
         raise err(t.span, f"unsupported type `{t}`")
 
@@ -327,7 +327,7 @@ class ResolveMixin:
         return BOOL if n == "Bool" else int_type(n)
 
     def simd_type(self, t: A.TypeRef, spec_fn: bool = False) -> RType:
-        """`SIMD[dt, w]` is `[T; w]` (Phase 4b); `Scalar[dt]` and width 1 are the scalar type itself."""
+        """`SIMD[dt, w]` is `[T; w]`; `Scalar[dt]` and width 1 are the scalar type itself."""
         if t.name == "Scalar":
             if len(t.args) != 1:
                 raise err(t.span, "Scalar[dt] takes one DType")

@@ -1,4 +1,4 @@
-# Differential test for P20: integer casts wrap modulo 2^bits.
+# integer casts wrap modulo 2^bits.
 def main():
     for v in range(-300, 301, 37):
         print(v, UInt8(v), Int8(v), UInt16(v), Int16(v), UInt32(v), UInt(v))

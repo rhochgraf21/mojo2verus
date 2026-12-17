@@ -144,7 +144,7 @@ def inventory() -> list[dict]:
 
 @functools.lru_cache(maxsize=None)
 def opaque_methods(module: str, owner: str) -> frozenset:
-    """The methods the opaque layer gives an opaque type (Phase C, step 2, `Emitter.opaque_struct`): public ones
+    """The methods the opaque layer gives an opaque type (`Emitter.opaque_struct`): public ones
     whose every overload parses (an unreadable variadic overload is left out), with no `ref`/`deinit` receiver
     and no `ref`/`out`/`deinit` parameter."""
     if module.startswith(("memory", "atomic")):
@@ -175,7 +175,7 @@ def opaque_methods(module: str, owner: str) -> frozenset:
 
 
 def opaque_ok(module: str, name: str) -> bool:
-    """A module-level function the opaque layer accepts (Phase C, `Emitter.opaque_function`): some overload's
+    """A module-level function the opaque layer accepts (`Emitter.opaque_function`): some overload's
     signature parses, with no `ref`/`out`/`deinit` parameter. Whether a given call instantiates also depends on
     its argument types (pointers and spans are rejected there)."""
     for src in signatures(f"std.{module}", name):
@@ -220,7 +220,7 @@ def report(apis: list[dict]) -> str:
         "- **precise:** used by a checked program, modeled with a specification; proofs reason about it",
         "- **run-only:** used by a checked program; runs like Mojo, but a program using it never verifies",
         "- **opaque:** used by a checked program; proofs assume nothing about its result (and `mut` arguments)",
-        "- **opaque-sig:** no checked program uses it, but the opaque layer accepts its signature (Phase C), so it",
+        "- **opaque-sig:** no checked program uses it, but the opaque layer accepts its signature, so it",
         "  translates as opaque",
         "- **probed:** no checked program uses it, but a small program using it (`tools/api_probe.py`, written from",
         "  its signature; `mojo build` accepts it) translates; the level it translated at is in the table",

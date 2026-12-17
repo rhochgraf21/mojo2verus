@@ -5,7 +5,6 @@ out/
 *.egg-info/
 dist/
 .toolchain
-*.pickle
 # generated coverage tables (see docs/COVERAGE.md)
 docs/STDLIB-COVERAGE.md
 docs/SYNTAX-COVERAGE.md

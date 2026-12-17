@@ -293,7 +293,7 @@ class LoopsMixin:
         self.loop_else_suffix(flag, s.orelse, ctx)
 
     def for_range(self, s: A.For, it: A.Call, ctx: Ctx) -> None:
-        """`for i in range(a, b[, step])` as a counter loop (P7).
+        """`for i in range(a, b[, step])` as a counter loop.
 
         Inside `invariant(...)`, the loop variable denotes the index of the *next* iteration (the Dafny/Verus
         convention). Steps other than 1 use an i128 counter so stepping past the bound cannot overflow. A runtime
@@ -681,7 +681,7 @@ class LoopsMixin:
         return out
 
     def bit_call(self, e: A.Call, ctx: Ctx, want: Optional[RType]) -> tuple[str, RType]:
-        """Phase D: std.bit on an integer scalar, as its stdlib body (bit/bit.mojo) over three verified primitives
+        """std.bit on an integer scalar, as its stdlib body (bit/bit.mojo) over three verified primitives
         (`m2v_clz/ctz/popc`, on the value's bit pattern). The body's arithmetic is the program's own (checked, or
         wrapping under @wrapping), and so are its shifts (the amount must be below the bit width)."""
         name, sp = e.func.id, e.span  # type: ignore[union-attr]

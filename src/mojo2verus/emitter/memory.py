@@ -1227,7 +1227,7 @@ DICTONLY
         ctx.freed.add(a.id)
         return "()", UNIT
 
-    # ---- linear ghost tokens (Phase 5c): `@ghost` structs are Verus `tracked struct`s
+    # ---- linear ghost tokens: `@ghost` structs are Verus `tracked struct`s
 
     def token_struct(self, info: TokenInfo) -> None:
         d = info.decl
@@ -1821,7 +1821,7 @@ DICTONLY
             return f"{code}.into_inner({perm(e.args[0], 'var')})", et
         raise err(sp, f"PCell.{a} is not modeled (put, take, replace, borrow, into_inner)")
 
-    # ---- Spans (Phase 5b): windows over a List/Array variable or a Span argument's slice
+    # ---- Spans: windows over a List/Array variable or a Span argument's slice
 
     def is_span_expr(self, e: A.Expr, ctx: Ctx) -> bool:
         """Does `e` denote a Span in executable code (a span variable, `Span(x)`, a slice, a subspan)?"""

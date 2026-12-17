@@ -1,5 +1,5 @@
 # An error escaping a `with` block whose manager has only `__exit__(self)`: `__exit__` runs, then the error goes on
-# outward (observed, Mojo 1.2; batch 2). (Was a rejection test before this was modeled.)
+# outward (observed, Mojo 1.2). (Was a rejection test before this was modeled.)
 struct G:
     var n: Int
 
