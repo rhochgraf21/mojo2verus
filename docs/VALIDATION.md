@@ -53,11 +53,8 @@ them, including use after free, double free, uninitialized reads and out-of-boun
 **The m2v package.** `src/mojo2verus/mojo_lib/m2v` (about 1,000 lines of Mojo) implements vstd's cells, pointers and atomics.
 The runtime spec checker tests it against the specs proofs rely on.
 
-**The Mojo compiler.** Where Mojo 1.2 is known to compute something other than what the source says, the
-translator refuses to rely on it. For example:
-
-- `Span.reverse` misorders some lengths, so it is rejected.
-- `for ... else` over `range` or another register-passable iterator can skip the `else`, so it is rejected.
+**The Mojo compiler.** It is trusted to compile the program correctly. Constructs whose compiled behavior the
+translator can't rely on are rejected (see `docs/COVERAGE.md`).
 
 **Your own assumptions.** `@trusted` functions and `assume(...)` statements are not verified. `check` lists
 each one as `TRUSTED` and reports the file as `verified except trusted parts`.

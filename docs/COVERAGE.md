@@ -46,9 +46,8 @@ Verified:
 
 Rejected with a message:
 - Out of scope: float16/bfloat16, Python interop, C FFI (`external_call`), inline MLIR, GPU code.
-- Mojo 1.2 problems: `for ... else` over `range` and other register-passable iterators (Mojo can skip the
-  `else`), `Span.reverse()` (Mojo misorders some lengths), recursive `OwnedPointer`/`ArcPointer` types and
-  raising `async` functions (Mojo cannot build them).
+- Not supported with Mojo 1.2: `for ... else` over `range` and other register-passable iterators,
+  `Span.reverse()`, recursive `OwnedPointer`/`ArcPointer` types and raising `async` functions.
 - Not yet: float SIMD vectors wider than one lane in proofs, `**` on run-time values, heterogeneous variadic
   packs, `std.atomic` used directly (use the m2v forms), a value with a destructor last used inside `try`, `with`
   or `match`, or held in a List, Optional, tuple or pointer.
