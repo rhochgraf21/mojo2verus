@@ -112,7 +112,7 @@ mojo2verus rejects a value with a destructor if its last use is inside `try`, `w
 | An `async` function with a large body, awaited from another one, does not compile | |
 | Mojo does not check origins for coroutines or tasks. Two tasks can write the same list | tasks must not write the same data |
 | A task that is never joined aborts at run time | tasks must be joined |
-| A value borrowed by a task is destroyed after its last syntactic use, even while the task runs (MOCO-771) | borrowed values must be used after the join |
+| A value borrowed by a task is destroyed after its last use in the source | borrowed values must be used after the join |
 | `parallelize` is not in the 1.2 stdlib | use a loop of `TaskGroup.create_task` |
 
 ## SIMD
