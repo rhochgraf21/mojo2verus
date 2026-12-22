@@ -1,4 +1,4 @@
-"""mojo2verus command line: erase / translate / check."""
+"""mojo2verus command line: erase / translate / check / build."""
 
 from __future__ import annotations
 
@@ -8,21 +8,18 @@ import re
 import shutil
 import subprocess
 import sys
-from dataclasses import dataclass
+from dataclasses import dataclass, fields, is_dataclass
 from typing import Optional
 
-from . import prelude
+from . import ast as A, prelude
 from .build import Unsupported, build_module
 from .emit import emit_module
 from .erase import erase_source
-from .parse import MojoSyntaxError
+from .host import find_tool
+from .parse import MojoSyntaxError, Span
 
 MARKER = re.compile(r"// @m (\S+):(\d+):(\d+)\s*$")
 RUST_LOC = re.compile(r"-->\s+(\S+?):(\d+):(\d+)")
-
-
-def find_tool(name: str, env: str) -> Optional[str]:
-    return shutil.which(os.environ.get(env) or name)
 
 
 @dataclass
@@ -38,10 +35,14 @@ def write(path: str, text: str) -> None:
         f.write(text)
 
 
+def has_main(src: str) -> bool:
+    return re.search(r"^def main\(", src, re.M) is not None
+
+
 def erased_buildable(src: str, path: str) -> str:
     """Erased copy plus a dummy `main` for library files, appended after the last line (positions unchanged)."""
     erased = erase_source(src, path)
-    if not re.search(r"^def main\(", erased, re.M):
+    if not has_main(erased):
         erased = erased.rstrip("\n") + "\n\n\ndef main():\n    pass\n"
     return erased
 
@@ -63,6 +64,35 @@ def run_mojo(erased_path: str, out_dir: str) -> Result:
 
 def translate(src: str, path: str, wrapping: bool = False) -> str:
     return emit_module(build_module(src, path), wrapping=wrapping)
+
+
+def trusted_parts(src: str, path: str) -> list[str]:
+    """What the file asks Verus to believe without proof: its `assume` statements and `@trusted` functions."""
+    found = set()
+
+    def walk(x) -> None:
+        if isinstance(x, (list, tuple)):
+            for y in x:
+                walk(y)
+        elif isinstance(x, dict):
+            walk(list(x.values()))
+        elif is_dataclass(x) and not isinstance(x, Span):
+            if isinstance(x, A.SpecStmt) and x.kind == "assume":
+                found.add((x.span.line, x.span.col, "assume", str(x.span)))
+            if isinstance(x, A.FuncDef) and "trusted" in x.specs.flags:
+                found.add((x.span.line, x.span.col, f"@trusted `{x.name}`", str(x.span)))
+            for f in fields(x):
+                walk(getattr(x, f.name))
+
+    walk(build_module(src, path))
+    return [f"TRUSTED (not proved): {what} at {at}" for _, _, what, at in sorted(found)]
+
+
+def verdict(r: Result) -> str:
+    """How to describe a file that passed `check`."""
+    if "NOT VERIFIED:" in r.message:
+        return "partially verified"
+    return "verified except trusted parts" if "TRUSTED (not proved):" in r.message else "verified"
 
 
 def source_map(rust: str) -> dict[int, str]:
@@ -181,6 +211,24 @@ def check(path: str, out_dir: str, skip_mojo: bool, verus_args: list[str], wrapp
         note = (f"NOT VERIFIED: generic code with no instantiation in this program: {m.group(1)} "
                 "(mojo2verus verifies generic code per instantiation)")
         r = Result(r.ok, r.stage, f"{r.message.rstrip()}\n{note}\n")
+    trusted = trusted_parts(src, rel)
+    if r.ok and trusted:
+        r = Result(r.ok, r.stage, "\n".join([r.message.rstrip(), *trusted]) + "\n")
+    return r
+
+
+def build(path: str, out_dir: str, exe: str, wrapping: bool = False) -> Result:
+    """Check a program and, only if it verifies, write the executable `mojo build` made from its erased source."""
+    if not has_main(open(path).read()):
+        return Result(False, "build", "no `main` function to build (use `mojo2verus check` for a library file)")
+    if os.path.isdir(exe) or (os.path.exists(exe) and os.path.samefile(exe, path)):
+        return Result(False, "build", f"cannot write the program to {exe} (choose another path with -o)")
+    r = check(path, out_dir, False, [], wrapping)
+    if r.ok:
+        try:
+            shutil.copy2(os.path.join(out_dir, "erased.bin"), exe)
+        except OSError as ex:
+            return Result(False, "build", f"cannot write the program: {ex}")
     return r
 
 
@@ -197,6 +245,11 @@ def main(argv: Optional[list[str]] = None) -> int:
                    help="Mojo's wrapping integer semantics in every function (as if each had @wrapping)")
     c.add_argument("--no-verify", action="store_true",
                    help="translate and (with --diff) run without verifying: tests the translation's meaning only")
+    b = sub.add_parser("build", help="check a program and, if it verifies, write its executable")
+    b.add_argument("file")
+    b.add_argument("-o", dest="exe", help="path of the executable (default: the file's name without .mojo)")
+    b.add_argument("--out", default="out")
+    b.add_argument("--wrapping", action="store_true")
     t = sub.add_parser("translate", help="print the generated Verus crate root")
     t.add_argument("file")
     t.add_argument("--wrapping", action="store_true")
@@ -219,15 +272,24 @@ def main(argv: Optional[list[str]] = None) -> int:
         if r.ok:
             if a.verus_arg or a.skip_mojo:
                 print(f"custom check succeeded (verification scope may be limited): {a.file}")
-            elif "NOT VERIFIED:" in r.message:
-                print(f"partially verified: {a.file}")
             else:
-                print(f"verified: {a.file}")
+                print(f"{verdict(r)}: {a.file}")
             if r.message.strip():
                 print(r.message.strip())
             return 0
         print(f"FAILED at {r.stage}: {a.file}\n{r.message.strip()}")
         return 1
+    if a.cmd == "build":
+        exe = a.exe or os.path.splitext(os.path.basename(a.file))[0]
+        r = build(a.file, a.out, exe, a.wrapping)
+        if not r.ok:
+            print(f"FAILED at {r.stage}: {a.file}\n{r.message.strip()}")
+            return 1
+        print(f"{verdict(r)}: {a.file}")
+        if r.message.strip():
+            print(r.message.strip())
+        print(f"built: {exe}")
+        return 0
     if a.cmd == "translate":
         try:
             print(translate(open(a.file).read(), os.path.relpath(a.file), a.wrapping), end="")

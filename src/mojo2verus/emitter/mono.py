@@ -7,6 +7,7 @@ from dataclasses import replace
 from typing import Optional, Union
 
 from .. import apilog, ast as A
+from ..host import HostUnknown, TARGET_METHODS, host_query
 from ..parse import Span
 from ..types import BOOL, ERROR, INT, INT_TYPES, SPECINT, SPECNAT, SSTR, STRING, UNIT, RType, int_type, list_of
 from .common import (Binding, Ctx, FloatConst, FnRef, FnSig, GenFnRef, LocalExprConst, NEVER, ParamInfo, SimdConst,
@@ -853,8 +854,6 @@ class MonoMixin:
             return t
         return None
 
-    # std.sys target queries: the translation runs on the CPU host (x86-64 or AArch64 Linux, no accelerator); the
-    # same assumption as Int being 64 bits (docs/semantics-facts.md)
     # std/math/constants.mojo (FloatLiterals: exact until they become a Float64)
     MATH_CONSTANTS = {"pi": "3.1415926535897932384626433832795028841971693993751058209749445923",
                       "e": "2.7182818284590452353602874713526624977572470936999595749669676277",
@@ -865,8 +864,16 @@ class MonoMixin:
     FLOAT_SPECIALS = {"infinity": "1.0 / 0.0_", "negative_infinity": "-1.0 / 0.0_", "nan": "0.0 / 0.0_",
                       "negative_zero": "-0.0_"}
 
-    TARGET_QUERIES = {"has_accelerator": False, "is_gpu": False, "is_64bit": True, "is_32bit": False,
+    # std.sys target queries: the same on every supported host (64-bit, little-endian, code that runs on the CPU),
+    # except `has_accelerator()`, which `host_query` answers
+    TARGET_QUERIES = {"has_accelerator": None, "is_gpu": False, "is_64bit": True, "is_32bit": False,
                       "is_little_endian": True, "is_big_endian": False}
+
+    def host_query(self, name: str, span: Span) -> bool:
+        try:
+            return host_query(name)
+        except HostUnknown as ex:
+            raise err(span, f"{name}(): {ex}")
 
     def const_eval(self, e: A.Expr):  # -> int | bool
         """Exact (arbitrary-precision) evaluation of comptime expressions: ints and Bools."""
@@ -896,11 +903,12 @@ class MonoMixin:
             return ord(e.args[0].value)
         if isinstance(e, A.Call) and isinstance(e.func, A.Name) and e.func.id in self.TARGET_QUERIES \
                 and e.func.id in self.sys_layout_names and not e.args and not e.kwargs and e.func.id not in self.fns:
-            return self.TARGET_QUERIES[e.func.id]
-        if isinstance(e, A.Call) and isinstance(e.func, A.Attribute) and e.func.attr in self.HOST_TARGET \
+            value = self.TARGET_QUERIES[e.func.id]
+            return self.host_query(e.func.id, e.span) if value is None else value
+        if isinstance(e, A.Call) and isinstance(e.func, A.Attribute) and e.func.attr in TARGET_METHODS \
                 and isinstance(e.func.value, A.Name) and e.func.value.id == "CompilationTarget" \
                 and not e.args and not e.kwargs and "CompilationTarget" not in self.structs:
-            return self.HOST_TARGET[e.func.attr]  # (a host target query)
+            return self.host_query(e.func.attr, e.span)
         if isinstance(e, A.Call) and isinstance(e.func, A.Name) and e.func.id == "bit_width_of" \
                 and e.func.id in self.sys_layout_names and e.func.id not in self.fns and len(e.params) == 1 \
                 and not e.args and not e.kwargs:

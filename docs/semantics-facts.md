@@ -148,7 +148,7 @@ pointer, are rejected.
 | Float `%` matches neither `fmod` nor Python | rejected |
 | `IsTriviallyCopyable/Movable/Deinitable[T]` is True for scalars, SIMD, Codepoint and arrays of them, and False for String, List, Dict and tuples | modeled |
 | `reflect[T].name()` prints `SIMD[DType.int, 1]` for Int and qualifies user structs by module | modeled for scalars, Bool, String, List and structs |
-| Target queries (`is_x86()`, `has_avx2()`, `has_accelerator()`, ...) are compile-time Bools of the host | the values observed on the test machine, a CPU host with no accelerator |
+| Target queries (`is_x86()`, `has_avx2()`, `has_accelerator()`, ...) are compile-time Bools of the host | read from the installed Mojo when a program uses one, and rejected if Mojo is missing |
 
 ## Verus constraints that shape the output
 

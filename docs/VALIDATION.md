@@ -59,5 +59,5 @@ translator refuses to rely on it. For example:
 - `Span.reverse` misorders some lengths, so it is rejected.
 - `for ... else` over `range` or another register-passable iterator can skip the `else`, so it is rejected.
 
-**Your own assumptions.** `@trusted` functions and `assume(...)` statements are not verified. The tool reports
-them as `TRUSTED`.
+**Your own assumptions.** `@trusted` functions and `assume(...)` statements are not verified. `check` lists
+each one as `TRUSTED` and reports the file as `verified except trusted parts`.

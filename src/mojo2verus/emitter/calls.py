@@ -10,6 +10,7 @@ from typing import Optional, Union
 
 from .. import apilog, ast as A
 from ..build import build_module
+from ..host import TARGET_METHODS
 from ..parse import Span
 from ..types import (BOOL, BYTE, CODEPOINT, ERROR, INT, INT_TYPES, SPECINT, SPECNAT, SSTR, STRING, UNIT, WRITER,
                      RType, int_type, optional_of, seq_of, tuple_of)
@@ -486,22 +487,13 @@ class CallsMixin:
             return A.TupleLit(sp, [A.BinOp(sp, "//", x, args[0]), A.BinOp(sp, "%", x, args[0])])
         return None
 
-    # `CompilationTarget.is_x86()` and the other target queries: compile-time Bools of the host (the same rule as
-    # `is_64bit`), observed with Mojo 1.2 on the machine the tests run on (docs/semantics-facts.md)
-    HOST_TARGET = {"has_sse4": True, "has_avx": True, "has_avx2": True, "has_avx512f": True, "has_intel_amx": True,
-                   "has_fma": True, "has_vnni": True, "has_neon": False, "has_neon_int8_dotprod": False,
-                   "has_neon_int8_matmul": False, "is_x86": True, "is_arm": False, "is_riscv": False, "is_rv32": False,
-                   "is_rv64": False, "is_apple_m1": False, "is_apple_m2": False, "is_apple_m3": False,
-                   "is_apple_m4": False, "is_apple_m5": False, "is_apple_silicon": False, "is_neoverse_n1": False,
-                   "is_linux": True, "is_macos": False}
-
     def _call_main(self, e: A.Call, ctx: Ctx, want: Optional[RType]) -> tuple[str, RType]:
         sp = e.span
-        if isinstance(e.func, A.Attribute) and e.func.attr in self.HOST_TARGET and not e.args and not e.kwargs \
+        if isinstance(e.func, A.Attribute) and e.func.attr in TARGET_METHODS and not e.args and not e.kwargs \
                 and not e.params and ((isinstance(e.func.value, A.Name) and e.func.value.id == "CompilationTarget"
                                        and ctx.lookup("CompilationTarget") is None)
                                       or self.is_host_target(e.func.value, ctx)):
-            return ("true" if self.HOST_TARGET[e.func.attr] else "false"), BOOL
+            return ("true" if self.host_query(e.func.attr, sp) else "false"), BOOL
         if isinstance(e.func, A.Attribute) and e.func.attr.startswith("__") and not ctx.in_spec:
             ex_ = self.explicit_dunder(e, ctx)
             if ex_ is not None:

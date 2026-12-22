@@ -30,7 +30,7 @@ differential: output matches mojo run (1 lines)
 verified: sum_to.mojo
 ```
 
-Specs are plain Mojo, so the file still builds and runs with `mojo`. Overflow, bounds and termination are checked too.
+Specs use Mojo syntax, and `mojo2verus build` removes them before it builds the program. Overflow, bounds and termination are checked too.
 
 ## Install
 

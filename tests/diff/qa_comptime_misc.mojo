@@ -2,7 +2,7 @@
 # Small compile-time constructs from the manual's examples:
 # - a local comptime type alias, used as a constructor
 # - a comptime call of a user function whose body is `return <comptime expression>`
-# - `has_accelerator()` (False: translations target the CPU host)
+# - `has_accelerator()` (read from the installed Mojo)
 # - `Array.length`, the `{}` of a SIMD result (every lane 0), int literals in a Float64 array
 # - `w.is_power_of_two()` in a `where` clause, a trait's Float64 comptime default
 # - `Int8(x)` / `Float64(x)` of Intable / Floatable structs, float `abs`

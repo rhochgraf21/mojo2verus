@@ -1,6 +1,5 @@
 # Target queries (CompilationTarget.is_x86() and the other no-argument Bool queries): compile-time Bools of the
-# host, observed with Mojo 1.2 on the machine the tests run on (Linux, x86-64 with AVX-512); usable in proofs
-# and comptime if.
+# host, read from the installed Mojo; usable in proofs and comptime if.
 from std.sys.info import CompilationTarget
 
 
@@ -29,6 +28,8 @@ def main():
     print("is_neoverse_n1", CompilationTarget.is_neoverse_n1())
     print("is_linux", CompilationTarget.is_linux())
     print("is_macos", CompilationTarget.is_macos())
-    prove(CompilationTarget.is_x86() and not CompilationTarget.is_arm())
+    prove(CompilationTarget.is_x86() != CompilationTarget.is_arm())
     comptime if CompilationTarget.is_linux():
         print("linux")
+    else:
+        print("macos")
