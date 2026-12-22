@@ -1,14 +1,16 @@
 # mojo2verus
 
-mojo2verus is a tool for verifying Mojo programs. It translates annotated Mojo to Rust and verifies the result with [Verus](https://github.com/verus-lang/verus). It supports Mojo 1.2.0.
+A tool for verifying Mojo programs. It translates annotated Mojo to Rust and verifies the result with [Verus](https://github.com/verus-lang/verus). 
 
 mojo2verus has the following goals:
 
-- Bring Verus's proof style to Mojo. Proofs are written in mojo, so developers do not need to learn a new proof language.
+- Bring Verus's proof style to Mojo. Analagous to Verus/Rust, developers can prove properties about mojo programs by writing mojo!
 
-- Verify Mojo at the source level. Specs and proofs can rely on your code's types, ownership and function boundaries.
+- Complement [MojoProof](https://robertboy18.github.io/MojoProof/index.html). MojoProof proves properties of compiled GPU kernels in Lean by examining the resulting IR output. mojo2verus focuses on source-level verification of mojo code, e.g. data structures, memory management, error handling, concurrent tasks.
 
-- Complement [MojoProof](https://robertboy18.github.io/MojoProof/index.html). MojoProof proves properties of compiled GPU kernels in Lean. mojo2verus focuses on cpu code: data structures, memory management, error handling, concurrent tasks.
+- Match Mojo's behavior. Mojo has no formal specification, so mojo2verus relies on [a model of its behavior](docs/semantics-facts.md). We check that model by running differential testing between Mojo programs and their Rust translation.
+
+mojo2verus is a research prototype targeting Mojo 1.2.0.
 
 ```mojo
 @spec
@@ -37,8 +39,6 @@ $ mojo2verus check sum_to.mojo --diff
 differential: output matches mojo run (1 lines)
 verified: sum_to.mojo
 ```
-
-mojo2verus is a research prototype. 
 
 ## Install
 
