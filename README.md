@@ -4,7 +4,7 @@ A tool for verifying Mojo programs. It translates annotated Mojo to Rust and ver
 
 mojo2verus has the following goals:
 
-- Bring Verus's proof style to Mojo. Analagous to Verus/Rust, developers can prove properties about mojo programs by writing mojo!
+- Bring Verus's proof style to Mojo. Analogous to Verus/Rust, developers can prove properties about mojo programs by writing mojo!
 
 - Complement [MojoProof](https://robertboy18.github.io/MojoProof/index.html). MojoProof proves properties of compiled GPU kernels in Lean by examining the resulting IR output. mojo2verus focuses on source-level verification of mojo code, e.g. data structures, memory management, error handling, concurrent tasks.
 
@@ -63,7 +63,7 @@ uv run mojo2verus translate FILE
 
 - signed & unsigned integers
 - strings and collections (List, Dict, Set, etc.)
-- alegbraic data types (structs, tuples, traits)
+- algebraic data types (structs, tuples, traits)
 - polymorphism, generics 
 - closures
 - non-local control flow, exceptions
