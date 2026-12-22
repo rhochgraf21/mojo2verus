@@ -42,7 +42,7 @@ Verified:
 - Concurrency: `async`/`await`, `create_task`, `TaskGroup` as fork-join. Tasks must be joined and
   must not race, and the translator checks both.
 - Ghost state: linear ghost tokens (`@ghost` structs), permissioned cells, pointers and atomics
-  (`from m2v import PCell, PPtr, PAtomic*, AtomicInvariant`, in `mojo_lib/`).
+  (`from m2v import PCell, PPtr, PAtomic*, AtomicInvariant`, in `src/mojo2verus/mojo_lib/`).
 
 Rejected with a message:
 - Out of scope: float16/bfloat16, Python interop, C FFI (`external_call`), inline MLIR, GPU code.

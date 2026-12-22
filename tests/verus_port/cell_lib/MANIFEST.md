@@ -2,7 +2,7 @@
 
 25 cases: 19 ported (19/19 verdicts match Verus), 6 not portable.
 
-PCell ports use `from m2v import PCell, PointsTo` (mojo_lib/m2v). Each test body sits in `def test()` / `def f()` as in Verus.
+PCell ports use `from m2v import PCell, PointsTo` (src/mojo2verus/mojo_lib/m2v). Each test body sits in `def test()` / `def f()` as in Verus.
 
 the `ptr_*` cases test the typed `PointsTo<u32>` permission discipline (pointer match, init state) of
 raw pointers; the raw allocation plumbing (`allocate` + `into_typed` + `as *mut u32`, layout facts) is exactly

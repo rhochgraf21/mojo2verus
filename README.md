@@ -34,6 +34,8 @@ Specs use Mojo syntax, and `mojo2verus build` removes them before it builds the 
 
 ## Install
 
+Install from a clone of this repository. `pip install` is not supported yet.
+
 x86-64 Linux or Apple silicon macOS, a C compiler. Python and its packages are managed with [uv](https://docs.astral.sh/uv/).
 
 ```bash

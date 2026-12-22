@@ -847,7 +847,7 @@ Now Verus rejects the broken version. For this transfer I'd be happy with just t
 
 Raw pointers are notoriously hard to verify. A pointer can be copied, so any part of the program might use it to change the memory, or free it. How can Verus know what the memory contains?
 
-The [`m2v` library](../mojo_lib/m2v/__init__.mojo) solves this by splitting a pointer into two pieces:
+The [`m2v` library](../src/mojo2verus/mojo_lib/m2v/__init__.mojo) solves this by splitting a pointer into two pieces:
 
 * A `PPtr` is the address. You can copy it as often as you like, but you can't do anything with it on its own.
 * A `PtrPointsTo` is the *permission* to use the memory at that address. It's ghost code, and it can't be copied.
@@ -976,7 +976,7 @@ mojo2verus translate file.mojo      # Print the generated Rust
 | `PPtr` | `PtrPointsTo` with `perm.pptr() == ptr` | `read`, `write`, `put`, `take`, `replace`, `free`, `into_inner` |
 | `PCell` | `PointsTo` with `perm.id() == cell.id()` | `borrow`, `put`, `take`, `replace`, `into_inner` |
 
-Both permissions expose `is_init()`, `is_uninit()` and `value()` in contracts. See [the Mojo definitions](../mojo_lib/m2v/__init__.mojo) for type bounds and argument conventions.
+Both permissions expose `is_init()`, `is_uninit()` and `value()` in contracts. See [the Mojo definitions](../src/mojo2verus/mojo_lib/m2v/__init__.mojo) for type bounds and argument conventions.
 
 `TrackedMap[K, V]` supports `tracked_insert(k, tok^)`, `tracked_remove(k)`, `tracked_borrow(k)` and `tracked_borrow_mut(k)`.
 

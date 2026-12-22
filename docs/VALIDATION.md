@@ -50,7 +50,7 @@ results are compared with Mojo by `tests/qa/conformance.py`. Two carry an assump
 Their specifications are trusted to describe their bodies. `tests/pass/qa_heap_*` and `tests/fail/qa_heap_*` cover
 them, including use after free, double free, uninitialized reads and out-of-bounds accesses.
 
-**The m2v package.** `mojo_lib/m2v` (about 1,000 lines of Mojo) implements vstd's cells, pointers and atomics.
+**The m2v package.** `src/mojo2verus/mojo_lib/m2v` (about 1,000 lines of Mojo) implements vstd's cells, pointers and atomics.
 The runtime spec checker tests it against the specs proofs rely on.
 
 **The Mojo compiler.** Where Mojo 1.2 is known to compute something other than what the source says, the

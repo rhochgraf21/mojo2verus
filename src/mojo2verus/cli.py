@@ -48,7 +48,7 @@ def erased_buildable(src: str, path: str) -> str:
 
 
 # the `m2v` Mojo package (PCell/PointsTo, mapped to vstd's cells)
-MOJO_LIB = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "mojo_lib")
+MOJO_LIB = os.path.join(os.path.dirname(os.path.abspath(__file__)), "mojo_lib")
 
 
 def run_mojo(erased_path: str, out_dir: str) -> Result:
