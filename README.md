@@ -1,6 +1,14 @@
 # mojo2verus
 
-Verify Mojo programs with [Verus](https://github.com/verus-lang/verus), a formal verifier for Rust, by transpiling annotated Mojo source into Verus-checked Rust. Targets **Mojo 1.2.0**.
+mojo2verus is a tool for verifying Mojo programs. It translates annotated Mojo to Rust and verifies the result with [Verus](https://github.com/verus-lang/verus). It supports Mojo 1.2.0.
+
+mojo2verus has the following goals:
+
+- Bring Verus's proof style to Mojo. Proofs are written in mojo, so developers do not need to learn a new proof language.
+
+- Verify Mojo at the source level. Specs and proofs can rely on your code's types, ownership and function boundaries.
+
+- Complement [MojoProof](https://robertboy18.github.io/MojoProof/index.html). MojoProof proves properties of compiled GPU kernels in Lean. mojo2verus focuses on cpu code: data structures, memory management, error handling, concurrent tasks.
 
 ```mojo
 @spec
@@ -30,52 +38,50 @@ differential: output matches mojo run (1 lines)
 verified: sum_to.mojo
 ```
 
-Specs use Mojo syntax, and `mojo2verus build` removes them before it builds the program. Overflow, bounds and termination are checked too.
+mojo2verus is a research prototype. 
 
 ## Install
 
-Install from a clone of this repository. `pip install` is not supported yet.
+You need a C compiler, [uv](https://docs.astral.sh/uv/) and [rustup](https://rustup.rs/).
 
-x86-64 Linux or Apple silicon macOS, a C compiler and [rustup](https://rustup.rs/). Python and its packages are managed with [uv](https://docs.astral.sh/uv/).
+Clone the repo and run:
 
 ```bash
-scripts/setup.sh   # Mojo, Rust, Z3 and Verus, pinned (see TOOLCHAIN.md)
+scripts/setup.sh   # Mojo 1.2.0, Rust, Verus (see TOOLCHAIN.md)
 source env.sh
-uv run mojo2verus check tests/pass/sum_to.mojo --diff
+uv run mojo2verus check tests/pass/sum_to.mojo --diff  # test run
 ```
 
-To translate without verifying (no Mojo or Verus needed): `scripts/setup.sh --translate-only`, then `uv run mojo2verus translate FILE`.
+To translate without verifying, you don't need Mojo or Verus:
 
-## Specs
+```bash
+scripts/setup.sh --translate-only
+uv run mojo2verus translate FILE
+```
 
-| | |
-|---|---|
-| `@requires`, `@ensures` (`result`, `old(x)`), `@decreases` | contracts |
-| `invariant(e)`, `decreases(e)` | first statements of a loop |
-| `@spec`, `@proof`, `use_lemma(f(x))` | spec functions and lemmas |
-| `prove(e)`, `prove(e, by=nonlinear)` | proof steps |
-| `forall(Int, lambda i: ...)`, `exists`, `implies` | logic |
+## Supported Mojo
 
-More on writing proofs: [docs/PROOFS.md](docs/PROOFS.md).
+- signed & unsigned integers
+- strings and collections (List, Dict, Set, etc.)
+- alegbraic data types (structs, tuples, traits)
+- polymorphism, generics 
+- closures
+- non-local control flow, exceptions
+- allocation, pointers, shared ownership
+- SIMD
+- async/await (raising async functions unsupported)
 
-## Scope
+Floats and much of the stdlib (`time`, `os`, `pathlib`, etc.) will translate and run, but proofs do not make assumptions about them.
 
-Verified:
-- Int8-Int64, UInt8-UInt64. Overflows are flagged unless marked @wrapping.
-- Strings and string methods.
-- List, Dict, Set, Optional, Variant, tuples.
-- Structs, traits, generics, closures, match.
-- raises, try/except/finally, with.
-- Integer SIMD, vectorize.
-- alloc, Pointer, ArcPointer, OwnedPointer.
-- async/await (not raising async functions).
-- TaskGroup. Tasks can't write the same data.
+Inline MLIR, C FFI, Python interop, GPU code, float16 and bfloat16 are rejected.
 
-Opaque to proofs (translated and run): floats, os, time, random, pathlib, rest of the stdlib.
+## Docs
 
-Not supported: inline MLIR, C FFI, Python interop, GPU code, float16 and bfloat16.
+[docs/COVERAGE.md](docs/COVERAGE.md) lists support by feature and stdlib package. 
 
-What is covered, per feature and stdlib package: [docs/COVERAGE.md](docs/COVERAGE.md). What "verified" guarantees and what it rests on: [docs/VALIDATION.md](docs/VALIDATION.md).
+[docs/VALIDATION.md](docs/VALIDATION.md) states how and which mojo semantics are modeled in Rust.
+
+[docs/PROOFS.md](docs/PROOFS.md) is a guide to writing proofs.
 
 ## Tests
 
@@ -83,13 +89,15 @@ What is covered, per feature and stdlib package: [docs/COVERAGE.md](docs/COVERAG
 uv run tests/run_tests.py
 ```
 
-## About
-
-A research prototype. Apache-2.0 (`LICENSE`, `NOTICE`).
-
 ## References
 
-mojo2verus is built on Verus:
+This project is built on Verus:
 
 - Andrea Lattuada, Travis Hance, Chanhee Cho, Matthias Brun, Isitha Subasinghe, Yi Zhou, Jon Howell, Bryan Parno, and Chris Hawblitzel. [Verus: Verifying Rust Programs using Linear Ghost Types](https://doi.org/10.1145/3586037). *Proceedings of the ACM on Programming Languages* 7 (OOPSLA1), 2023.
 - Andrea Lattuada, Travis Hance, Jay Bosamiya, Matthias Brun, Chanhee Cho, Hayley LeBlanc, Pranav Srinivasan, Reto Achermann, Tej Chajed, Chris Hawblitzel, Jon Howell, Jacob R. Lorch, Oded Padon, and Bryan Parno. [Verus: A Practical Foundation for Systems Verification](https://doi.org/10.1145/3694715.3695952). *SOSP*, 2024.
+
+And the [Mojo](https://github.com/modular/modular) programming language by Modular.
+
+## License
+
+Apache-2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
