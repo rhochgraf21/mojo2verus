@@ -36,10 +36,10 @@ Specs use Mojo syntax, and `mojo2verus build` removes them before it builds the 
 
 Install from a clone of this repository. `pip install` is not supported yet.
 
-x86-64 Linux or Apple silicon macOS, a C compiler. Python and its packages are managed with [uv](https://docs.astral.sh/uv/).
+x86-64 Linux or Apple silicon macOS, a C compiler and [rustup](https://rustup.rs/). Python and its packages are managed with [uv](https://docs.astral.sh/uv/).
 
 ```bash
-scripts/setup.sh   # Mojo, Rust, Z3 and Verus, pinned (see TOOLCHAIN.md); building Verus takes ~15 min
+scripts/setup.sh   # Mojo, Rust, Z3 and Verus, pinned (see TOOLCHAIN.md)
 source env.sh
 uv run mojo2verus check tests/pass/sum_to.mojo --diff
 ```
