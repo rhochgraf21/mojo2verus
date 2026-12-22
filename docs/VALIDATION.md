@@ -18,7 +18,7 @@ Translated mojo2verus should behave identically to the original program. To ensu
 
 | Programs | Same output |
 |---|---|
-| Our test programs | 217 / 217 |
+| Our test programs | 217 / 217 (9 only up to a call the translation can't run) |
 | Randomly generated programs | 8,520 / 8,520 |
 
 ### Specs
@@ -33,11 +33,11 @@ Bugs in mojo2verus could also make false things provable, so we try to prove som
 |---|---|
 | False claims | 2,059 of 2,059 rejected |
 | Verified programs with a small bug added | 75% rejected (the rest don't contradict anything proved) |
-| `requires false` included | 2,067 probes, 0 vacuous |
+| `requires false` at function and loop entries | 2,999 of 3,003 rejected (the other 4 are in loops that never run or code Verus doesn't check) |
 
 ### Verus's tests
 
-We ported 1,225 of tests from the Verus test suite to Mojo. Of these, 1,028 get the same verdict as in Verus. Most of the rest use features we don't support yet, or generic code and invariants that mojo2verus checks differently. See `tests/verus_port` for more information.
+We ported 1,225 tests from the Verus test suite to Mojo. Of these, 1,040 get the same verdict as in Verus. Most of the rest use features we don't support yet, or generic code and invariants that mojo2verus checks differently. See `tests/verus_port` for more information.
 
 ### Not covered
 
